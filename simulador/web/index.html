@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mostrador simulado · Ruta n8n</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca"><span class="punto"></span><strong id="negocio">Mostrador</strong><span id="giro" class="chip"></span></div>
+  <div class="estado-n8n" id="estadoN8n" title="¿Responde n8n?">n8n: comprobando…</div>
+</header>
+
+<main class="rejilla">
+  <!-- Celular del cliente -->
+  <section class="celular" aria-label="Celular del cliente">
+    <div class="cel-cabecera">
+      <div class="avatar" id="avatar">BS</div>
+      <div class="cel-quien">
+        <strong id="celNegocio">Negocio</strong>
+        <small>chat simulado · como WhatsApp</small>
+      </div>
+    </div>
+    <div class="cel-cliente">
+      <label>Tu nombre <input id="nombre" value="Rosa Quispe" autocomplete="off"></label>
+      <label>Tu celular <input id="telefono" value="987654321" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="cel-acciones">
+      <button class="secundario" id="btnYape" type="button">Enviar captura de Yape</button>
+      <button class="secundario" id="btnEncuesta" type="button">Responder encuesta</button>
+    </div>
+    <form class="redactar" id="formChat">
+      <input id="texto" placeholder="Escribe un mensaje…" autocomplete="off">
+      <button type="submit" aria-label="Enviar">Enviar</button>
+    </form>
+  </section>
+
+  <!-- Panel del dueño -->
+  <section class="panel" aria-label="Panel del negocio">
+    <nav class="pestanas" id="pestanas">
+      <button data-p="alertas" class="activa">Alertas <span class="cuenta" id="cAlertas"></span></button>
+      <button data-p="pedidos">Pedidos <span class="cuenta" id="cPedidos"></span></button>
+      <button data-p="pagos">Pagos</button>
+      <button data-p="boletas">Boletas</button>
+      <button data-p="clientes">Clientes</button>
+      <button data-p="encuestas">Encuestas</button>
+      <button data-p="publicaciones">Publicaciones</button>
+      <button data-p="catalogo">Catálogo</button>
+      <button data-p="ajustes">Ajustes</button>
+    </nav>
+    <div class="contenido" id="contenido"></div>
+  </section>
+</main>
+
+<!-- Diálogo de la captura de Yape -->
+<dialog id="dlgYape">
+  <form method="dialog" class="dlg">
+    <h2>Captura de Yape (simulada)</h2>
+    <p class="nota">El simulador dibuja la captura y esconde sus datos dentro del PNG. El modelo simulado los lee; un modelo real lee lo que se ve.</p>
+    <label>Monto S/ <input id="yMonto" type="number" step="0.01" min="0"></label>
+    <label>Variante
+      <select id="yVariante">
+        <option value="correcta">Correcta</option>
+        <option value="monto">Monto distinto al pedido</option>
+        <option value="repetida">Operación repetida (ya usada)</option>
+        <option value="borrosa">Borrosa</option>
+        <option value="otra">No es una captura de pago</option>
+      </select>
+    </label>
+    <canvas id="lienzo" width="360" height="600" hidden></canvas>
+    <div class="dlg-botones">
+      <button value="cancelar" class="secundario">Cancelar</button>
+      <button value="enviar" id="yEnviar">Enviar captura</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Diálogo de la encuesta -->
+<dialog id="dlgEncuesta">
+  <form method="dialog" class="dlg">
+    <h2>¿Cómo te fue con tu pedido?</h2>
+    <label>Pedido <select id="ePedido"></select></label>
+    <label>Puntaje
+      <select id="ePuntaje"><option>5</option><option>4</option><option selected>3</option><option>2</option><option>1</option></select>
+    </label>
+    <label>Comentario <textarea id="eComentario" rows="3">Todo bien, llegó rápido.</textarea></label>
+    <div class="dlg-botones">
+      <button value="cancelar" class="secundario">Cancelar</button>
+      <button value="enviar">Enviar encuesta</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="aviso" id="aviso" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>

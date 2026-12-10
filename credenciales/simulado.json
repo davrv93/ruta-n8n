@@ -1,0 +1,20 @@
+[
+  {
+    "id": "cRutaDeepSeek001",
+    "name": "IA · DeepSeek (o simulado)",
+    "type": "deepSeekApi",
+    "data": { "apiKey": "simulado", "url": "http://localhost:5690/v1" }
+  },
+  {
+    "id": "cRutaVision00001",
+    "name": "IA · Visión (Authorization)",
+    "type": "httpHeaderAuth",
+    "data": { "name": "Authorization", "value": "Bearer simulado" }
+  },
+  {
+    "id": "cRutaHmac0000001",
+    "name": "Puerta · secreto HMAC",
+    "type": "crypto",
+    "data": { "hmacSecret": "secreto-de-practica" }
+  }
+]

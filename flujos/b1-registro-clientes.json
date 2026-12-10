@@ -1,0 +1,361 @@
+{
+  "id": "ISuki7Pe2KOT5mVP",
+  "name": "B1 · Registro de clientes (formulario → API → bienvenida)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B1 · Tu primer flujo útil\nUn formulario público registra clientes en el negocio y les manda un mensaje de bienvenida.\n\n**Nodos:** Form Trigger, Edit Fields, If, HTTP Request, Form (final).\n\n**La trampa:** un celular mal escrito. El If lo frena antes de tocar la base.\n\n**Prueba:** botón *Test workflow* y llena el formulario. Registra dos veces el mismo celular: la API no duplica (`repetido: true`).",
+        "height": 300,
+        "width": 440,
+        "color": 5
+      },
+      "id": "519e9c75-deaf-50c2-b348-59148b00dd54",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Regístrate y recibe nuestras ofertas",
+        "formDescription": "Déjanos tus datos y te escribimos por WhatsApp.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre",
+              "placeholder": "Rosa Quispe",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Celular",
+              "placeholder": "987654321",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Correo",
+              "fieldType": "email",
+              "placeholder": "rosa@correo.com"
+            },
+            {
+              "fieldLabel": "¿Cómo nos conociste?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Facebook"
+                  },
+                  {
+                    "option": "TikTok"
+                  },
+                  {
+                    "option": "Me recomendaron"
+                  },
+                  {
+                    "option": "Pasé por la tienda"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "registro"
+        }
+      },
+      "id": "1df0c9fc-c1c3-5015-8c82-3d3c51c806aa",
+      "name": "Formulario de registro",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5549aefc-7207-5023-8900-64d0026a5b9a"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1ab7420-49b5-5bdc-9be8-72a767099f6a",
+              "name": "sim",
+              "value": "http://localhost:5690",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "614ad30a-bd0d-5c4f-8537-b37ba4c297ae",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "86e7411e-7f2a-529f-ae78-ea4e48a2728f",
+              "name": "nombre",
+              "value": "={{ $('Formulario de registro').item.json['Nombre'].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "d02513e9-058c-58e7-abd3-90055cab11a9",
+              "name": "telefono",
+              "value": "={{ $('Formulario de registro').item.json['Celular'].replace(/\\D/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "31e5cfb3-d7fb-5032-9984-993bb18e822a",
+              "name": "correo",
+              "value": "={{ ($('Formulario de registro').item.json['Correo'] || '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "cd62b33b-0133-52a2-91f7-6e6a4af2c51c",
+              "name": "origen",
+              "value": "={{ $('Formulario de registro').item.json['¿Cómo nos conociste?'] || 'formulario' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ee3910f1-3c54-5cb9-8811-2ee71e663027",
+      "name": "Limpiar datos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b43a75d1-a288-5821-9d6b-7304bf8081c7",
+              "leftValue": "={{ /^9\\d{8}$/.test($json.telefono) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "3e2aa48d-15e0-5e0a-af4c-2258f2151494",
+      "name": "¿Celular válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/clientes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nombre: $json.nombre, telefono: $json.telefono, correo: $json.correo, origen: $json.origen }) }}"
+      },
+      "id": "ce3947cd-943e-5934-b617-653835ba84fa",
+      "name": "Guardar cliente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/negocio",
+        "options": {}
+      },
+      "id": "d0a350fa-2e18-57c8-89fa-951c62b20510",
+      "name": "Datos del negocio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Guardar cliente').item.json.telefono, texto: ($('Guardar cliente').item.json.repetido ? '¡Qué gusto verte de nuevo, ' : '¡Hola, ') + $('Limpiar datos').item.json.nombre.split(' ')[0] + '! Gracias por registrarte en ' + $json.nombre + '. Pregúntame por cualquier producto cuando quieras.' }) }}"
+      },
+      "id": "dcf548e0-0def-5f7f-9c1e-f4390f650472",
+      "name": "Mensaje de bienvenida",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "¡Listo, ya estás registrado!",
+        "completionMessage": "Te acabamos de escribir por WhatsApp.",
+        "options": {}
+      },
+      "id": "341adfc5-6394-5841-a51f-c8b9e71f444d",
+      "name": "Listo",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Revisa tu celular",
+        "completionMessage": "Escribe tus 9 dígitos, empezando con 9. Vuelve a abrir el formulario.",
+        "options": {}
+      },
+      "id": "6f2228bb-4141-5167-946a-a3e535ae77ff",
+      "name": "Celular inválido",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        900,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Formulario de registro": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Limpiar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpiar datos": {
+      "main": [
+        [
+          {
+            "node": "¿Celular válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Celular válido?": {
+      "main": [
+        [
+          {
+            "node": "Guardar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Celular inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar cliente": {
+      "main": [
+        [
+          {
+            "node": "Datos del negocio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del negocio": {
+      "main": [
+        [
+          {
+            "node": "Mensaje de bienvenida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje de bienvenida": {
+      "main": [
+        [
+          {
+            "node": "Listo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

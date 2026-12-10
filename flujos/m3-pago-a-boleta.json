@@ -1,0 +1,396 @@
+{
+  "id": "lHZd4QrSJ93wuNWq",
+  "name": "M3 · Del pago a la boleta (subflujo con reintentos seguros)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## M3 · Del pago a la boleta\nSubflujo: recibe un código de pedido, emite la boleta en SUNAT beta (simulada) y se la manda al cliente en PDF.\n\n**Nodos:** Execute Workflow Trigger, reintentos (*Retry On Fail*), salida de error (*On Error → continue*), flujo de errores global.\n\n**Por qué aquí sí se reintenta:** emitir boleta es *idempotente* por pedido (la API devuelve la misma boleta). **Nunca** reintentes un cobro a ciegas.\n\n**La trampa:** en Ajustes del simulador pon «SUNAT caída» en 1 y mira la salida de error.",
+        "height": 340,
+        "width": 460,
+        "color": 5
+      },
+      "id": "51f33a66-f7a8-5ef9-95e1-c78daf8c0653",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "12fa612a-6ffc-5a76-b254-2150344b78f0",
+      "name": "Desde otro flujo",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3348ff5d-50d3-5645-8bb6-291374ba9d4e",
+      "name": "Probar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a69a26b1-1219-583b-bf79-122d53ccc230",
+              "name": "pedido",
+              "value": "P-0001",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fde65350-8b52-536a-a139-d4614bf9362e",
+      "name": "Pedido de prueba",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e683491-436b-5e8b-a8c0-868cb8936494",
+              "name": "sim",
+              "value": "http://localhost:5690",
+              "type": "string"
+            },
+            {
+              "id": "7567709d-b3d6-5738-a950-ebe0b3b3cc16",
+              "name": "pedido",
+              "value": "={{ $json.pedido }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fe04bf09-0d31-5511-91d4-4ce101250c40",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/pedidos/{{ $json.pedido || 'sin-codigo' }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "13fb03e8-7605-5ad9-98f6-7634c35ff625",
+      "name": "Leer pedido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b655c2cf-7486-5ccb-b085-c24ff592e043",
+              "leftValue": "={{ !!$json.codigo && $json.estado === 'pagado' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "e755d2b4-b95e-50ff-964f-8eb13a05e8b6",
+      "name": "¿Está pagado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/sunat/boleta",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ pedido: $json.codigo }) }}"
+      },
+      "id": "218ce3fd-5fbc-5080-93fd-b67f26f4a240",
+      "name": "Emitir boleta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Leer pedido').item.json.telefono, texto: 'Aquí está tu boleta ' + $json.serie + '-' + $json.numero + ' por S/ ' + $json.total.toFixed(2) + '. ¡Gracias por tu compra!', adjunto_url: $json.pdf_url }) }}"
+      },
+      "id": "49fb433f-a0f1-583c-9ac8-1bb9364ed221",
+      "name": "Enviar boleta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/pedidos/{{ $('Leer pedido').item.json.codigo }}/estado",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ estado: 'en_preparacion', nota: 'boleta ' + $('Emitir boleta').item.json.serie + '-' + $('Emitir boleta').item.json.numero }) }}"
+      },
+      "id": "be68f650-6723-508a-81ca-255eccfcb29f",
+      "name": "Pasar a preparación",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/alertas",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nivel: 'error', titulo: 'SUNAT no respondió para ' + $('Leer pedido').item.json.codigo + ' (3 intentos)', detalle: 'El pago está registrado. Reintenta la boleta desde M3 (Probar a mano) cuando SUNAT vuelva. Detalle: ' + JSON.stringify($json.error || $json) }) }}"
+      },
+      "id": "35695b61-343e-5515-94f0-67b68b9bab46",
+      "name": "Avisar: SUNAT no respondió",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Leer pedido').item.json.telefono, texto: 'Tu pago está confirmado. La boleta te llega en unos minutos.' }) }}"
+      },
+      "id": "035af357-4157-5627-ae5c-6a549b61f830",
+      "name": "Tranquilizar al cliente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/alertas",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nivel: 'advertencia', titulo: 'Se pidió boleta de ' + ($json.codigo || $('Config').item.json.pedido) + ' y no está pagado', detalle: 'Estado actual: ' + ($json.estado || $json.error) }) }}"
+      },
+      "id": "870a41b2-f9fa-553d-bd7d-bf8717c5df5b",
+      "name": "Avisar: pedido no pagado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "Desde otro flujo": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probar a mano": {
+      "main": [
+        [
+          {
+            "node": "Pedido de prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido de prueba": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Leer pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer pedido": {
+      "main": [
+        [
+          {
+            "node": "¿Está pagado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Está pagado?": {
+      "main": [
+        [
+          {
+            "node": "Emitir boleta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: pedido no pagado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emitir boleta": {
+      "main": [
+        [
+          {
+            "node": "Enviar boleta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: SUNAT no respondió",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar boleta": {
+      "main": [
+        [
+          {
+            "node": "Pasar a preparación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: SUNAT no respondió": {
+      "main": [
+        [
+          {
+            "node": "Tranquilizar al cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true,
+    "errorWorkflow": "iP3bG9AQV1f00CGZ"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

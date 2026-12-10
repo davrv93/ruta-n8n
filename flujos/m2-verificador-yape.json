@@ -1,0 +1,1021 @@
+{
+  "id": "612kmR9yM1RcCWog",
+  "name": "M2 · Verificador de pagos Yape (visión + aprobación humana)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## M2 · La IA lee el Yape y tú apruebas lo dudoso\nResponde al instante, lee la captura con un modelo de visión, valida contra el pedido y, si algo no cuadra, **te pide aprobación** y espera.\n\n**Nodos:** Respond to Webhook (temprano), HTTP Request a la API de visión, Code, Wait (reanudar por webhook), Execute Workflow.\n\n**Las trampas** (el simulador las genera): captura borrosa, monto distinto, operación repetida, foto que no es un pago.\n\n**La última defensa es la base:** aunque apruebes, la API rechaza una operación repetida (409).",
+        "height": 340,
+        "width": 460,
+        "color": 5
+      },
+      "id": "a3d4ec59-d5fb-53e3-a144-2c9153642a93",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mostrador-pago",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b7c0e65f-f854-5ef6-95a9-73bc42d879a9",
+      "name": "Captura del cliente",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3e87b2e9-bda3-5859-a3b0-0ec98503b449"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0db186c9-3ad7-564e-93fd-38266d1f79d7",
+              "name": "sim",
+              "value": "http://localhost:5690",
+              "type": "string"
+            },
+            {
+              "id": "303f34d8-99b4-55a2-ba89-c1bb696ba700",
+              "name": "telefono",
+              "value": "={{ $json.body.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "29b07803-f9fc-56a5-b0ac-af2c546ca4e0",
+              "name": "imagen",
+              "value": "={{ $json.body.imagen_base64 }}",
+              "type": "string"
+            },
+            {
+              "id": "8bda85c9-1817-5021-8e62-c68d0be64d28",
+              "name": "vision_url",
+              "value": "http://localhost:5690/v1",
+              "type": "string"
+            },
+            {
+              "id": "fea5019e-d186-51ad-b279-fe1064a3a94c",
+              "name": "vision_modelo",
+              "value": "simulado-vision",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b8a80b9c-f2f4-58cb-b1ac-08c2188897b9",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: 'Recibí tu captura. La reviso en un momento.' }) }}",
+        "options": {}
+      },
+      "id": "cb457497-eb8c-5e07-bb38-2edfc099e773",
+      "name": "Acuse de recibo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/pedidos",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "telefono",
+              "value": "={{ $('Config').first().json.telefono }}"
+            },
+            {
+              "name": "estado",
+              "value": "pendiente_pago"
+            }
+          ]
+        }
+      },
+      "id": "e7813909-2245-5fe2-b70d-2f635feaf435",
+      "name": "Pedido pendiente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// No confíes en que la API filtró: si el teléfono viene vacío, te devolvería pedidos de otros clientes.\nconst tel = String($('Config').first().json.telefono || '').replace(/\\D/g, '').slice(-9);\nconst pendientes = $input.all().map(i => i.json).filter(p => p.codigo && tel.length === 9 && p.telefono.endsWith(tel));\nreturn [{ json: { pedido: pendientes.at(-1) || null } }];\n"
+      },
+      "id": "74a6d939-13db-565a-a2ca-cb08c75bc52b",
+      "name": "Último pendiente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8745a253-191a-5326-be6a-45368c3255e3",
+              "leftValue": "={{ $json.pedido !== null }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f5dbecb9-2be0-520d-bf6b-e1f6c3d2e149",
+      "name": "¿Tiene pedido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Config').first().json.telefono, texto: 'No encuentro un pedido pendiente de pago con tu número. ¿Me pasas el código del pedido?' }) }}"
+      },
+      "id": "4abf8a30-db67-5552-96d3-b0a0ef12fc8b",
+      "name": "Avisar: sin pedido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.vision_url }}/chat/completions",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Config').first().json.vision_modelo, response_format: { type: 'json_object' }, temperature: 0, messages: [{ role: 'system', content: 'Lees capturas de pago de Yape. Responde SOLO en JSON: {\"legible\": bool, \"monto\": number, \"operacion\": string, \"fecha\": string, \"destinatario\": string, \"motivo\": string}. Si la imagen no es un pago o no se lee bien, legible=false y explica en motivo.' }, { role: 'user', content: [ { type: 'text', text: 'Lee esta captura.' }, { type: 'image_url', image_url: { url: 'data:image/png;base64,' + $('Config').first().json.imagen } } ] } ] }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "a2c1792f-8f62-5b29-bfd6-a97e8bb7f581",
+      "name": "Leer captura con IA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -80
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cRutaVision00001",
+          "name": "IA · Visión (Authorization)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// El modelo devuelve texto: lo convertimos a JSON sin confiar a ciegas.\nlet leido;\ntry {\n  const txt = $json.choices[0].message.content.replace(/```json|```/g, '').trim();\n  leido = JSON.parse(txt);\n} catch (e) {\n  leido = { legible: false, motivo: 'La IA no devolvió un JSON válido.' };\n}\nconst pedido = $('Último pendiente').first().json.pedido;\nreturn [{ json: { leido, pedido } }];\n"
+      },
+      "id": "44500f0f-daca-5d83-8afa-43610e0f4d59",
+      "name": "Interpretar lectura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/pagos",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "operacion",
+              "value": "={{ $json.leido.operacion || 'sin-operacion' }}"
+            }
+          ]
+        }
+      },
+      "id": "24056512-1e64-5399-888f-aac091576e3f",
+      "name": "¿Operación ya usada?",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        -80
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const { leido, pedido } = $('Interpretar lectura').first().json;\nconst usada = $input.all().map(i => i.json).find(p => p.operacion);\nconst problemas = [];\nif (!leido.legible) problemas.push(leido.motivo || 'La captura no se lee.');\nelse {\n  if (typeof leido.monto !== 'number' || Math.abs(leido.monto - pedido.total) > 0.009)\n    problemas.push(`El monto leído (S/ ${Number(leido.monto || 0).toFixed(2)}) no coincide con el total del pedido (S/ ${pedido.total.toFixed(2)}).`);\n  if (!leido.operacion) problemas.push('No se ve el número de operación.');\n  if (usada) problemas.push(`La operación ${usada.operacion} ya se usó en el pedido ${usada.pedido}.`);\n}\nreturn [{ json: { leido, pedido, problemas, ok: problemas.length === 0 } }];\n"
+      },
+      "id": "713d2eb0-7b39-575d-ba29-0a264ecbb761",
+      "name": "Decidir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9aa00e29-d674-5514-9bc1-d2d1f0a06a5b",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "08fcd03c-53d6-5f63-afb3-f788c7718053",
+      "name": "¿Todo cuadra?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/pagos",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ pedido: $json.pedido.codigo, operacion: $json.leido.operacion, monto: $json.leido.monto, verificado_por: 'ia' }) }}"
+      },
+      "id": "ed709031-7040-5fef-9096-5cbec770bc17",
+      "name": "Registrar pago",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2440,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0ab8b6e5-b3d7-5b1a-9f83-d10370c0d204",
+              "leftValue": "={{ $json.statusCode === 201 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "24f1b928-f870-598f-b1c1-fe9b7b2f6196",
+      "name": "¿Pago registrado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2660,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Config').first().json.telefono, texto: '¡Pago confirmado! ✅ Pedido ' + $json.body.pedido.codigo + '. En un momento te llega tu boleta.' }) }}"
+      },
+      "id": "1ed12822-a379-5cb5-b0ee-c8174d850946",
+      "name": "Confirmar al cliente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2880,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f51b84d0-7abf-5c01-9564-8eb1dfaeb516",
+              "name": "pedido",
+              "value": "={{ $('¿Pago registrado?').item.json.body.pedido.codigo }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "641eabf0-adbd-5f78-9560-4e4b0d2be828",
+      "name": "Pedido para boleta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3100,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lHZd4QrSJ93wuNWq",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "4ed9dd8b-7e0e-5da3-b4d4-ebbc250a98d7",
+      "name": "Emitir boleta (M3)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3320,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/alertas",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nivel: 'error', titulo: 'La API rechazó el pago de ' + $('Decidir').item.json.pedido.codigo, detalle: $json.body.error }) }}"
+      },
+      "id": "fad004a9-2ea2-5b83-9ebd-09fa5feba6cc",
+      "name": "Avisar: pago rechazado por la API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2880,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/alertas",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nivel: 'aprobacion', titulo: 'Revisar pago de ' + $json.pedido.codigo + ' (S/ ' + $json.pedido.total.toFixed(2) + ')', detalle: 'Problemas:\\n- ' + $json.problemas.join('\\n- ') + '\\n\\nLo que leyó la IA:\\n' + JSON.stringify($json.leido, null, 2), acciones: [{ texto: 'Aprobar', url: $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'decision=aprobar' }, { texto: 'Rechazar', url: $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'decision=rechazar' }] }) }}"
+      },
+      "id": "0b954f2e-8dc4-5b31-b65c-2e204dca6307",
+      "name": "Pedir aprobación",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2440,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Config').first().json.telefono, texto: 'Estamos revisando tu pago con el encargado. Te confirmamos en unos minutos.' }) }}"
+      },
+      "id": "b17edec4-a2d8-5e34-aef0-2390b50fea89",
+      "name": "Avisar: en revisión",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2660,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "GET",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 2,
+        "resumeUnit": "hours",
+        "options": {}
+      },
+      "id": "fc65b29c-d7bf-54c5-b7dc-d826c2575320",
+      "name": "Esperar decisión",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2880,
+        80
+      ],
+      "webhookId": "99b41252-aab9-55dc-8d32-c127fce757f1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "732b458e-2cca-58d3-98f6-f7e47cf38983",
+              "leftValue": "={{ $json.query && $json.query.decision === 'aprobar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "ba151027-7fc8-51b5-83bf-f9a43671bd10",
+      "name": "¿Aprobado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3100,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/pagos",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ pedido: $('Decidir').item.json.pedido.codigo, operacion: $('Decidir').item.json.leido.operacion || ('manual-' + $execution.id), monto: $('Decidir').item.json.leido.monto ?? $('Decidir').item.json.pedido.total, verificado_por: 'humano', forzado: true, nota: $('Decidir').item.json.problemas.join(' ') }) }}"
+      },
+      "id": "3e13cc6c-7ba7-55b1-9657-8dc29be708a2",
+      "name": "Registrar pago aprobado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0ab8b6e5-b3d7-5b1a-9f83-d10370c0d204",
+              "leftValue": "={{ $json.statusCode === 201 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "065943f7-00e4-5bfa-8b85-a7fde7c35c8f",
+      "name": "¿Aprobado registrado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Config').first().json.telefono, texto: '¡Pago confirmado! ✅ Pedido ' + $json.body.pedido.codigo + '. En un momento te llega tu boleta.' }) }}"
+      },
+      "id": "7bec4a34-76ba-5800-a2a4-43906d77f6d1",
+      "name": "Confirmar (aprobado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3760,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b368a8d0-36bf-5c92-ab81-0549eaef4369",
+              "name": "pedido",
+              "value": "={{ $('¿Aprobado registrado?').item.json.body.pedido.codigo }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "562703cd-5808-5b7b-91d3-d9412d8b1e62",
+      "name": "Pedido para boleta (aprobado)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3980,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lHZd4QrSJ93wuNWq",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "41d54af0-c3a9-5c02-bafe-e47767095e78",
+      "name": "Emitir boleta (M3) ",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4200,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Config').first().json.telefono, texto: 'No pudimos registrar tu pago: ' + $json.body.error + '. Un encargado te escribirá.' }) }}"
+      },
+      "id": "7308336c-15fc-537c-a9ca-54db3f8afb67",
+      "name": "Avisar: no se pudo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3760,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Config').first().json.telefono, texto: 'No pudimos validar tu pago: ' + $('Decidir').item.json.problemas.join(' ') + ' Si crees que es un error, envíanos otra captura.' }) }}"
+      },
+      "id": "da5fee3f-ced4-5698-abf0-73174bdd28d2",
+      "name": "Avisar: rechazado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3320,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Captura del cliente": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Acuse de recibo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acuse de recibo": {
+      "main": [
+        [
+          {
+            "node": "Pedido pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido pendiente": {
+      "main": [
+        [
+          {
+            "node": "Último pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Último pendiente": {
+      "main": [
+        [
+          {
+            "node": "¿Tiene pedido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Tiene pedido?": {
+      "main": [
+        [
+          {
+            "node": "Leer captura con IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: sin pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer captura con IA": {
+      "main": [
+        [
+          {
+            "node": "Interpretar lectura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar lectura": {
+      "main": [
+        [
+          {
+            "node": "¿Operación ya usada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Operación ya usada?": {
+      "main": [
+        [
+          {
+            "node": "Decidir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir": {
+      "main": [
+        [
+          {
+            "node": "¿Todo cuadra?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Todo cuadra?": {
+      "main": [
+        [
+          {
+            "node": "Registrar pago",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar pago": {
+      "main": [
+        [
+          {
+            "node": "¿Pago registrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Pago registrado?": {
+      "main": [
+        [
+          {
+            "node": "Confirmar al cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: pago rechazado por la API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar al cliente": {
+      "main": [
+        [
+          {
+            "node": "Pedido para boleta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido para boleta": {
+      "main": [
+        [
+          {
+            "node": "Emitir boleta (M3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir aprobación": {
+      "main": [
+        [
+          {
+            "node": "Avisar: en revisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: en revisión": {
+      "main": [
+        [
+          {
+            "node": "Esperar decisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar decisión": {
+      "main": [
+        [
+          {
+            "node": "¿Aprobado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Aprobado?": {
+      "main": [
+        [
+          {
+            "node": "Registrar pago aprobado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: rechazado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar pago aprobado": {
+      "main": [
+        [
+          {
+            "node": "¿Aprobado registrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Aprobado registrado?": {
+      "main": [
+        [
+          {
+            "node": "Confirmar (aprobado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: no se pudo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar (aprobado)": {
+      "main": [
+        [
+          {
+            "node": "Pedido para boleta (aprobado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido para boleta (aprobado)": {
+      "main": [
+        [
+          {
+            "node": "Emitir boleta (M3) ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true,
+    "errorWorkflow": "iP3bG9AQV1f00CGZ"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

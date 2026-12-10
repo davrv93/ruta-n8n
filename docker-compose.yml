@@ -1,0 +1,47 @@
+# Ruta n8n · laboratorio completo: n8n 3.5.6 + el Mostrador simulado.
+# Funciona igual en Windows, Mac y Linux con Docker Desktop (o Docker Engine).
+#
+#   docker compose up -d
+#   n8n:        http://localhost:5678
+#   simulador:  http://localhost:5690
+#
+# El simulador comparte la red de n8n (network_mode: service:n8n). Por eso, dentro y fuera
+# de Docker, "localhost:5690" es el simulador y "localhost:5678" es n8n: los flujos no cambian.
+
+services:
+  n8n:
+    image: n8nio/n8n:3.5.6
+    restart: unless-stopped
+    ports:
+      - "5678:5678"   # n8n
+      - "5690:5690"   # Mostrador simulado (vive en la misma red)
+    environment:
+      GENERIC_TIMEZONE: America/Lima
+      TZ: America/Lima
+      N8N_SECURE_COOKIE: "false"           # solo en tu computadora (http). En un servidor con HTTPS, quítalo.
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # Sin esta llave, n8n inventa una y tus credenciales dependen de ese volumen. Cámbiala y guárdala.
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-cambia-esta-llave-de-laboratorio}
+    volumes:
+      - n8n_datos:/home/node/.n8n
+      - ./flujos:/ruta/flujos:ro
+      - ./credenciales:/ruta/credenciales:ro
+
+  simulador:
+    image: node:24-alpine
+    restart: unless-stopped
+    network_mode: "service:n8n"
+    working_dir: /app
+    command: ["node", "simulador/servidor.mjs"]
+    environment:
+      GIRO: ${GIRO:-botica}            # botica | ropa | repuestos | academia
+      SIM_SECRETO: ${SIM_SECRETO:-}    # sesión A3: firma lo que el simulador manda a n8n
+    volumes:
+      - ./simulador:/app/simulador
+    depends_on:
+      - n8n
+
+volumes:
+  n8n_datos:

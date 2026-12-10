@@ -1,0 +1,7 @@
+_n8n/
+simulador/datos/
+.env
+credenciales/*
+!credenciales/simulado.json
+.DS_Store
+node_modules/

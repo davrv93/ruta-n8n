@@ -1,0 +1,75 @@
+{
+  "id": "iP3bG9AQV1f00CGZ",
+  "name": "Errores · aviso al dueño (flujo de errores global)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Flujo de errores\nCuando cualquier flujo de la ruta falla sin control, n8n ejecuta este. Deja una alerta crítica con el flujo, el nodo, el mensaje y el enlace a la ejecución.\n\nSe asigna en *Settings → Error workflow* de cada flujo (ya viene asignado desde M1).",
+        "height": 220,
+        "width": 440,
+        "color": 3
+      },
+      "id": "d38b7076-6667-5fbc-8b18-3c1e0e95c78e",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "eca9aa4d-5b19-5bf4-a4a0-090b0aa1488f",
+      "name": "Cuando un flujo falla",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5690/api/alertas",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nivel: 'critica', titulo: 'Falló «' + $json.workflow.name + '»', detalle: 'Nodo: ' + ($json.execution.lastNodeExecuted || '¿?') + '\\nError: ' + ($json.execution.error?.message || 'sin mensaje') + '\\nEjecución: ' + ($json.execution.url || $json.execution.id) }) }}"
+      },
+      "id": "32ea180a-453d-5665-be97-339dea581d4d",
+      "name": "Alerta crítica",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Cuando un flujo falla": {
+      "main": [
+        [
+          {
+            "node": "Alerta crítica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

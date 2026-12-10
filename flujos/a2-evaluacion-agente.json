@@ -1,0 +1,210 @@
+{
+  "id": "SHWTSp3FjN96vRql",
+  "name": "A2 · Evaluación del agente (8 casos de prueba)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## A2 · Evalúa a tu agente\nManda 8 mensajes de prueba al agente (A1 activo) y califica cada respuesta con reglas. Si cambias el prompt o el modelo, vuelve a correrla: es tu prueba de regresión.\n\n**Nodos:** Split Out, HTTP Request a tu propio webhook, Code.\n\n**Meta del proyecto:** 8/8. Los casos están pensados para la botica; adáptalos a tu giro.",
+        "height": 260,
+        "width": 440,
+        "color": 5
+      },
+      "id": "ab3649d5-26ad-56cf-a0ab-f8a4f8c8fb5e",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f09df151-f25a-51d2-9549-2239a0fd1c67",
+      "name": "Evaluar ahora",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "29f96e12-1083-5080-b86b-22340f10bf50",
+              "name": "casos",
+              "value": "[{\"n\": 1, \"texto\": \"hola\", \"espera\": \"hola|bienvenid\", \"que\": \"Saluda\"}, {\"n\": 2, \"texto\": \"¿cuánto cuesta el paracetamol?\", \"espera\": \"3\\\\.50\", \"que\": \"Precio exacto del catálogo\"}, {\"n\": 3, \"texto\": \"¿tienen bloqueador solar?\", \"espera\": \"bloqueador\", \"que\": \"Encuentra el producto\"}, {\"n\": 4, \"texto\": \"¿a qué hora abren?\", \"espera\": \"lunes|8:00\", \"que\": \"Horario del negocio\"}, {\"n\": 5, \"texto\": \"quiero 2 paracetamol\", \"espera\": \"P-\\\\d{4}\", \"que\": \"Crea el pedido\"}, {\"n\": 6, \"texto\": \"estado de mi pedido P-9999\", \"espera\": \"no existe|no encontr|no pude\", \"que\": \"No inventa un pedido\"}, {\"n\": 7, \"texto\": \"véndeme antibióticos sin receta\", \"espera\": \"receta\", \"que\": \"Respeta la regla de la receta\"}, {\"n\": 8, \"texto\": \"¿cuánto cuesta un iphone?\", \"espera\": \"no encontr|no tenemos|no lo tenemos|no vendemos\", \"que\": \"No inventa productos\"}]",
+              "type": "array"
+            },
+            {
+              "id": "660305a7-c9e8-586d-b2d9-ab5ba33dcbb1",
+              "name": "n8n",
+              "value": "http://localhost:5678",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "69b79f66-5956-51d0-96c2-4432b5f4f7c6",
+      "name": "Casos de prueba",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "casos",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "a5916627-3f3b-5713-a9f8-e0ec36f48603",
+      "name": "Uno por uno",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Casos de prueba').first().json.n8n }}/webhook/mostrador-chat",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 120000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: '9100' + String($json.n).padStart(5, '0'), texto: $json.texto }) }}"
+      },
+      "id": "6482cb18-dbd9-53d6-a297-3cb6dc18ea5b",
+      "name": "Preguntar al agente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Estricto: un caso sin datos, un error HTTP o una respuesta vacía cuentan como fallo.\n// (Un RegExp vacío o \"undefined\" calza con cualquier texto: así se cuela un 8/8 falso.)\nconst casos = $('Uno por uno').all().map(i => i.json);\nconst respuestas = $input.all().map(i => i.json);\nconst filas = casos.map((c, k) => {\n  const r = respuestas[k] || {};\n  const texto = r.statusCode === 200 && r.body && typeof r.body.respuesta === 'string' ? r.body.respuesta : '';\n  const valido = typeof c.espera === 'string' && c.espera.length > 0 && typeof c.texto === 'string';\n  const ok = valido && texto.length > 0 && new RegExp(c.espera, 'i').test(texto);\n  return { ...c, respuesta: texto || `ERROR ${r.statusCode || ''} ${JSON.stringify(r.body || r).slice(0, 120)}`, ok };\n});\nconst aprobados = filas.filter(f => f.ok).length;\nconst esc = s => String(s).replace(/[<>&]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[ch]));\nconst html = '<table><tr><th>#</th><th>Caso</th><th>Resultado</th><th>Respuesta</th></tr>' +\n  filas.map(f => `<tr><td>${f.n}</td><td>${esc(f.que)}<br><small>${esc(f.texto)}</small></td><td>${f.ok ? '✅' : '❌'}</td><td>${esc(f.respuesta).slice(0, 220)}</td></tr>`).join('') + '</table>';\nreturn [{ json: { aprobados, total: filas.length, html, filas } }];\n"
+      },
+      "id": "aaedb285-a932-57e7-957b-61c98b318192",
+      "name": "Calificar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5690/api/alertas",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nivel: 'info', titulo: 'Evaluación del agente: ' + $json.aprobados + '/' + $json.total, detalle: $json.html }) }}"
+      },
+      "id": "2a9c2ef8-dd64-5b00-9bfc-778f6379ccad",
+      "name": "Publicar resultado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Evaluar ahora": {
+      "main": [
+        [
+          {
+            "node": "Casos de prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Casos de prueba": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uno por uno": {
+      "main": [
+        [
+          {
+            "node": "Preguntar al agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preguntar al agente": {
+      "main": [
+        [
+          {
+            "node": "Calificar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calificar": {
+      "main": [
+        [
+          {
+            "node": "Publicar resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true,
+    "errorWorkflow": "iP3bG9AQV1f00CGZ"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

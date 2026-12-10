@@ -1,0 +1,474 @@
+{
+  "id": "O8fqNvljQ7VpC7nE",
+  "name": "B2 · Respondedor del catálogo (webhook → decisiones → respuesta)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2 · Datos y decisiones\nEl chat del cliente llega por un webhook. Un Switch decide qué pidió y el flujo responde con datos reales del negocio.\n\n**Nodos:** Webhook, Switch, HTTP Request, Code, Respond to Webhook.\n\n**La trampa:** buscar un producto que no existe. La API devuelve una lista vacía y, sin *Always Output Data*, el flujo se corta y el cliente se queda esperando.\n\n**Ojo:** solo un flujo puede escuchar `mostrador-chat` a la vez. Desactiva los demás.",
+        "height": 320,
+        "width": 440,
+        "color": 5
+      },
+      "id": "5b7a66af-3be3-57ac-87d9-b61ca95707d3",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mostrador-chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "228047b3-4e3f-5325-b573-99e060aca9ae",
+      "name": "Mensaje del cliente",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "cc64cf05-6184-57b6-8bbc-08e21b947d15"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2be0db5f-a931-5a30-9d44-c18db808652c",
+              "name": "sim",
+              "value": "http://localhost:5690",
+              "type": "string"
+            },
+            {
+              "id": "288533fd-b326-58e5-b8bf-4e4c9f69017c",
+              "name": "telefono",
+              "value": "={{ $json.body.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "b2de3d5e-7bef-50a4-9146-0fae55dec7e7",
+              "name": "texto",
+              "value": "={{ ($json.body.texto || '').toLowerCase() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "d5d339ce-329f-5e9d-8915-589d85220c9d",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "94ddd7ba-8b4e-5d1c-82b7-97b61f1b2d3f",
+                    "leftValue": "={{ /p-\\d+/.test($json.texto) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "estado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "50b85093-068d-5a1a-8187-5e6558cb81bc",
+                    "leftValue": "={{ /(horario|abren|cierran|direcci|delivery|envío|envio)/.test($json.texto) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "horario"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f1a0a268-8fe8-5361-aca4-6d467572bb81",
+                    "leftValue": "={{ /(precio|cuánto|cuanto|tienen|hay |venden|cuesta)/.test($json.texto) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "catalogo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6af2192d-e97a-5e7b-a317-1b4b5a369527",
+                    "leftValue": "={{ /^(hola|buenas|buen d)/.test($json.texto) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "saludo"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "otro"
+        }
+      },
+      "id": "bd863695-b53c-587f-b754-fde1ceaac95e",
+      "name": "¿Qué pide?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/pedidos/{{ $json.texto.match(/p-\\d+/)[0].toUpperCase() }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "telefono",
+              "value": "={{ $('Config').first().json.telefono }}"
+            }
+          ]
+        }
+      },
+      "id": "0d1f94cb-6777-5a73-b5fe-eb67de721c81",
+      "name": "Buscar pedido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: $json.codigo ? 'Tu pedido ' + $json.codigo + ' está: ' + $json.estado.replaceAll('_', ' ') + '. Total S/ ' + $json.total.toFixed(2) + '.' : 'No encontré ese pedido. Revisa el código, por ejemplo P-0001.' }) }}",
+        "options": {}
+      },
+      "id": "951ab6a9-69a0-57fc-aeae-f2d945663a84",
+      "name": "Responder estado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        920,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/negocio",
+        "options": {}
+      },
+      "id": "88b0cf18-ea98-5146-a184-1c9cb3c32088",
+      "name": "Datos del negocio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        -90
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: 'Atendemos ' + $json.horario.charAt(0).toLowerCase() + $json.horario.slice(1) + ' ' + $json.delivery }) }}",
+        "options": {}
+      },
+      "id": "cdfad2fa-9f73-5c93-93b3-a701f35824e7",
+      "name": "Responder horario",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        920,
+        -90
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/productos",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        }
+      },
+      "id": "53fe1c51-98b3-5286-8e7d-102de64a3a0e",
+      "name": "Buscar en el catálogo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        80
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// La API devuelve un producto por item. Si no encontró nada, llega un solo item vacío.\nconst productos = $input.all().map(i => i.json).filter(p => p.sku);\nif (!productos.length) {\n  return [{ json: { texto: 'No encontré ese producto. ¿Me das otro nombre o la marca?' } }];\n}\nconst lineas = productos.slice(0, 5).map(p => `• ${p.nombre}: S/ ${p.precio.toFixed(2)}${p.stock > 0 ? '' : ' (agotado)'}`);\nreturn [{ json: { texto: 'Esto tenemos:\\n' + lineas.join('\\n') + '\\n\\nPara pedir, escribe el producto y la cantidad.' } }];\n"
+      },
+      "id": "38ff98af-61a8-5c8c-ada9-eabee297c24e",
+      "name": "Armar la lista",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: $json.texto }) }}",
+        "options": {}
+      },
+      "id": "6197a159-d8ce-5c43-8865-35919cbce77b",
+      "name": "Responder catálogo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1140,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: '¡Hola! Pregúntame por precios, por nuestro horario o por tu pedido (por ejemplo, P-0001).' }) }}",
+        "options": {}
+      },
+      "id": "44bd52d7-b14b-56e3-add5-9b830bd13c2f",
+      "name": "Responder saludo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: 'Puedo ayudarte con: precios de productos, horario y delivery, o el estado de tu pedido (P-0001).' }) }}",
+        "options": {}
+      },
+      "id": "fb9ee4fe-68a0-5631-ba1a-02e3172d60da",
+      "name": "Responder menú",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Mensaje del cliente": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "¿Qué pide?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué pide?": {
+      "main": [
+        [
+          {
+            "node": "Buscar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Datos del negocio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar en el catálogo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder saludo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder menú",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar pedido": {
+      "main": [
+        [
+          {
+            "node": "Responder estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del negocio": {
+      "main": [
+        [
+          {
+            "node": "Responder horario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar en el catálogo": {
+      "main": [
+        [
+          {
+            "node": "Armar la lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar la lista": {
+      "main": [
+        [
+          {
+            "node": "Responder catálogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

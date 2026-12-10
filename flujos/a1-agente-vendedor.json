@@ -1,0 +1,629 @@
+{
+  "id": "DPMs7kb3WNCNPgHj",
+  "name": "A1 · Agente vendedor (herramientas, memoria y validador)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## A1 · Agente con herramientas\nUn AI Agent atiende el chat: busca productos, consulta pedidos, crea pedidos y responde dudas del negocio. Cada herramienta es un HTTP Request a tu API.\n\n**Nodos:** AI Agent, DeepSeek Chat Model, Simple Memory (por teléfono), HTTP Request Tool con `$fromAI()`.\n\n**Seguridad:** el teléfono NO lo decide la IA: va fijo desde el webhook, al crear y al consultar pedidos. Así nadie ve pedidos ajenos.\n\n**La trampa:** activa «Modelo travieso» en el simulador. El agente inventa un precio y el **Validador** lo atrapa antes de que llegue al cliente.",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "f0e084b0-5bd2-51ae-8c0c-b7f12e882fd4",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mostrador-chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "92e164e6-05ca-5384-8c32-d60fd2113509",
+      "name": "Mensaje del cliente",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "cf924540-a55d-59b6-a4eb-b2904e98efe5"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f86edf50-63e3-552f-a896-62db255d6f17",
+              "name": "sim",
+              "value": "http://localhost:5690",
+              "type": "string"
+            },
+            {
+              "id": "d5c9d640-b91f-54fe-a786-afd242a48e97",
+              "name": "telefono",
+              "value": "={{ $json.body.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "037255d6-a95b-5bc0-aee8-676e38933a84",
+              "name": "texto",
+              "value": "={{ $json.body.texto || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "7fb682e0-90ac-52e9-ad8b-80251270ced0",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/negocio",
+        "options": {}
+      },
+      "id": "fdd33ffc-017b-5bc5-8244-986dd1af75ff",
+      "name": "Datos del negocio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/productos",
+        "options": {}
+      },
+      "id": "d6442980-e90d-5e95-929d-4254b2ad40cc",
+      "name": "Catálogo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "productos",
+        "options": {}
+      },
+      "id": "4bdbecfa-5d5e-569c-9ef2-e4ed4a9c9d2b",
+      "name": "Juntar catálogo",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Config').first().json.texto }}",
+        "options": {
+          "systemMessage": "=Eres el asistente de ventas de {{ $('Datos del negocio').first().json.nombre }} ({{ $('Datos del negocio').first().json.rubro }}).\nEl teléfono del cliente es {{ $('Config').first().json.telefono }}.\n\nReglas:\n1. Precios, stock y estados de pedido SOLO salen de tus herramientas. Si no lo encuentras, dilo; nunca inventes.\n2. Para crear un pedido necesitas el SKU exacto (búscalo primero) y la cantidad.\n3. Tras crear un pedido, da el código, el total y el Yape {{ $('Datos del negocio').first().json.yape }}.\n4. Preguntas de horario, delivery, cambios o pagos: usa info_negocio.\n5. Medicamentos con receta, temas médicos o legales: no recomiendes; deriva al encargado.\n6. Respuestas cortas, en español del Perú, sin tecnicismos.",
+          "maxIterations": 6
+        }
+      },
+      "id": "f6e96ad4-65fe-5778-ba47-4ad6228f8bd0",
+      "name": "Agente vendedor",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "deepseek-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "86595864-d331-5320-a311-622c3b152cce",
+      "name": "Modelo de IA",
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        260
+      ],
+      "credentials": {
+        "deepSeekApi": {
+          "id": "cRutaDeepSeek001",
+          "name": "IA · DeepSeek (o simulado)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Config').first().json.telefono }}",
+        "contextWindowLength": 10
+      },
+      "id": "455c7c1b-c49f-5c15-b966-7414d7b14c97",
+      "name": "Memoria por cliente",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1120,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/productos",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $fromAI('consulta', 'Palabras clave del producto que busca el cliente', 'string') }}"
+            }
+          ]
+        },
+        "toolDescription": "Busca productos del catálogo por palabras clave. Devuelve SKU, nombre, precio y stock.",
+        "descriptionType": "manual"
+      },
+      "id": "99dcdc4b-7a9d-5716-8568-35421256e396",
+      "name": "buscar_productos",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/pedidos/{{ $fromAI('codigo', 'Código del pedido, por ejemplo P-0001', 'string') }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "telefono",
+              "value": "={{ $('Config').first().json.telefono }}"
+            }
+          ]
+        },
+        "toolDescription": "Consulta el estado y el total de un pedido del cliente actual por su código (P-0001).",
+        "descriptionType": "manual"
+      },
+      "id": "9c2383d2-ee10-5c29-8e49-ccf3447c8aa0",
+      "name": "estado_pedido",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/pedidos",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"telefono\": \"{{ $('Config').first().json.telefono }}\",\n  \"canal\": \"agente\",\n  \"items\": [{ \"sku\": \"{{ $fromAI('sku', 'SKU exacto del producto, como BOT-001', 'string') }}\", \"cantidad\": {{ $fromAI('cantidad', 'Cantidad de unidades', 'number') }} }]\n}",
+        "toolDescription": "Crea un pedido para el cliente actual con un SKU exacto y una cantidad. Úsala solo cuando el cliente quiere comprar.",
+        "descriptionType": "manual"
+      },
+      "id": "da50ec1a-8f30-5d37-b1cf-e254ab481342",
+      "name": "crear_pedido",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/negocio",
+        "options": {},
+        "toolDescription": "Información del negocio: horario, dirección, delivery, Yape y preguntas frecuentes (recetas, cambios, garantía).",
+        "descriptionType": "manual"
+      },
+      "id": "b28f478b-c1c8-5994-ac7a-c4c61ccae76a",
+      "name": "info_negocio",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Guardarraíl: todo precio que mencione el agente tiene que existir.\nconst respuesta = $json.output || '';\nconst catalogo = $('Juntar catálogo').first().json.productos;\nconst negocio = $('Datos del negocio').first().json;\nconst validos = new Set();\nfor (const p of catalogo) for (let q = 1; q <= 50; q++) validos.add((p.precio * q).toFixed(2));\nfor (const m of JSON.stringify(negocio).matchAll(/S\\/\\s?(\\d+(?:[.,]\\d+)?)/g)) validos.add(Number(m[1].replace(',', '.')).toFixed(2));\n// Totales de pedidos que el agente acaba de crear en esta conversación\nfor (const m of respuesta.matchAll(/P-\\d+/g)) {\n  try {\n    const p = await this.helpers.httpRequest({ url: $('Config').first().json.sim + '/api/pedidos/' + m[0], json: true });\n    validos.add(Number(p.total).toFixed(2));\n  } catch (e) {}\n}\nconst mencionados = [...respuesta.matchAll(/S\\/\\s?(\\d+(?:[.,]\\d{1,2})?)/g)].map(m => Number(m[1].replace(',', '.')).toFixed(2));\nconst inventados = mencionados.filter(x => !validos.has(x));\nreturn [{ json: { respuesta, inventados, ok: inventados.length === 0 } }];\n"
+      },
+      "id": "5eed5c80-cb3e-5fa4-89d3-a3e6348a4667",
+      "name": "Validador",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9aa00e29-d674-5514-9bc1-d2d1f0a06a5b",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "114b11cb-11f0-5406-b25e-73c589b50c49",
+      "name": "¿Respuesta segura?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: $json.respuesta }) }}",
+        "options": {}
+      },
+      "id": "ff5f18df-1414-5987-9ccd-cdaa69e4f595",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1900,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/alertas",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nivel: 'advertencia', titulo: 'El agente mencionó un precio que no existe: S/ ' + $json.inventados.join(', S/ '), detalle: 'Cliente: ' + $('Config').first().json.telefono + '\\nPregunta: ' + $('Config').first().json.texto + '\\nRespuesta bloqueada:\\n' + $json.respuesta }) }}"
+      },
+      "id": "bc99f964-ba52-5e8a-aafb-0d11daaafee8",
+      "name": "Avisar: precio inventado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1900,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: 'Déjame confirmar ese precio con el encargado y te escribo en un momento.' }) }}",
+        "options": {}
+      },
+      "id": "2d9f5353-20ed-5f3e-95f2-f14d55dd1f6e",
+      "name": "Responder seguro",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2120,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5c91e3ec-3d96-5253-8540-af78914a43d3",
+              "leftValue": "={{ !!$json.texto && $json.texto.trim().length > 0 && !!$json.telefono }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f88c0109-c64f-5856-8617-939dc01e68e7",
+      "name": "¿Hay mensaje?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        330,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: '¿Me escribes tu consulta? Por ejemplo: «¿tienen bloqueador?»' }) }}",
+        "options": {}
+      },
+      "id": "2145a3e5-8087-5f5b-a79c-6f3e705f5e6b",
+      "name": "Pedir mensaje",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Mensaje del cliente": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "¿Hay mensaje?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay mensaje?": {
+      "main": [
+        [
+          {
+            "node": "Datos del negocio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del negocio": {
+      "main": [
+        [
+          {
+            "node": "Catálogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Catálogo": {
+      "main": [
+        [
+          {
+            "node": "Juntar catálogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar catálogo": {
+      "main": [
+        [
+          {
+            "node": "Agente vendedor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente vendedor": {
+      "main": [
+        [
+          {
+            "node": "Validador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validador": {
+      "main": [
+        [
+          {
+            "node": "¿Respuesta segura?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo de IA": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente vendedor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria por cliente": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente vendedor",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_productos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente vendedor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "estado_pedido": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente vendedor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "crear_pedido": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente vendedor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "info_negocio": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente vendedor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Respuesta segura?": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: precio inventado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: precio inventado": {
+      "main": [
+        [
+          {
+            "node": "Responder seguro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true,
+    "errorWorkflow": "iP3bG9AQV1f00CGZ"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

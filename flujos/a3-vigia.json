@@ -1,0 +1,265 @@
+{
+  "id": "Wdv2QZF6MWZwvXWW",
+  "name": "A3 · Vigía del negocio (salud real, alerta solo si cambia)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## A3 · Vigía\nCada 5 minutos revisa la salud del negocio. No le basta un 200: lee el cuerpo. Avisa **solo cuando el estado cambia** (cae o se recupera), para no llenar de alertas.\n\n**Nodos:** Schedule, HTTP con *Never Error* y *Full Response*, Code con `$getWorkflowStaticData`.\n\n**Ojo:** la memoria estática solo se guarda en ejecuciones de producción (flujo activo), no al probar a mano.",
+        "height": 280,
+        "width": 440,
+        "color": 5
+      },
+      "id": "9d843816-8fbf-5d4d-be8a-719d62902ea0",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "668ce821-3963-57d6-aa96-847595945e6c",
+      "name": "Cada 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "aa973495-0e6c-5563-bd8e-cf39bcecd894",
+      "name": "Probar ahora",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f36d7b8e-b7e0-5d96-ab83-d44aa081cc56",
+              "name": "sim",
+              "value": "http://localhost:5690",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6a7c56cd-88a3-5a67-a4c4-768175c593a6",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/health",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 5000
+        }
+      },
+      "id": "ce2c2fe3-d332-5085-b233-2a5b000378b2",
+      "name": "Salud del negocio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $json;\nconst b = r.body || {};\nconst problemas = [];\nif (r.statusCode !== 200) problemas.push(`La API respondió ${r.statusCode || 'sin conexión'}.`);\nelse if (b.ok !== true || typeof b.pedidos !== 'number') problemas.push('La API respondió 200, pero el cuerpo no es el esperado.');\nif (b.pendientes_pago > 5) problemas.push(`${b.pendientes_pago} pedidos esperan pago.`);\nif (b.alertas_abiertas > 10) problemas.push(`${b.alertas_abiertas} alertas sin atender.`);\nif (b.stock_agotado > 0) problemas.push(`${b.stock_agotado} productos sin stock.`);\nconst estado = problemas.length ? 'problemas' : 'sano';\n\nconst memoria = $getWorkflowStaticData('global');\nconst anterior = memoria.estado || 'sano';\nmemoria.estado = estado;\nreturn [{ json: { estado, anterior, cambio: estado !== anterior, problemas } }];\n"
+      },
+      "id": "835bd2ca-a566-5a3e-9788-55855f901506",
+      "name": "Diagnóstico",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "990cef83-47c2-5f71-b1aa-dab5cc4b5a55",
+              "leftValue": "={{ $json.cambio }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "5ff5f9c2-9ac4-5d7e-a3c4-5eefbcbacb49",
+      "name": "¿Cambió el estado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/alertas",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nivel: $json.estado === 'sano' ? 'info' : 'critica', titulo: ($json.estado === 'sano' ? 'Todo volvió a la normalidad' : 'El negocio necesita atención'), detalle: $json.problemas.length ? '- ' + $json.problemas.join('\\n- ') : 'Sin problemas.' }) }}"
+      },
+      "id": "bb0f502b-0761-58f2-a96b-c4de93d1b846",
+      "name": "Avisar cambio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -60
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "58d515b6-857a-5339-9626-d84c93f1de7e",
+      "name": "Sin novedad",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Cada 5 minutos": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probar ahora": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Salud del negocio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salud del negocio": {
+      "main": [
+        [
+          {
+            "node": "Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diagnóstico": {
+      "main": [
+        [
+          {
+            "node": "¿Cambió el estado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cambió el estado?": {
+      "main": [
+        [
+          {
+            "node": "Avisar cambio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin novedad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true,
+    "errorWorkflow": "iP3bG9AQV1f00CGZ"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

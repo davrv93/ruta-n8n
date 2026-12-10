@@ -1,0 +1,394 @@
+{
+  "id": "MJrYkCQ5kIhuOAdg",
+  "name": "A2 · Postventa (encuesta → sentimiento → acción)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## A2 · Postventa\nCada encuesta del cliente pasa por la IA: sentimiento, temas y si es urgente. Un cliente molesto genera una alerta urgente y una respuesta inmediata.\n\n**Nodos:** Basic LLM Chain con salida estructurada, Switch.\n\n**Prueba:** en el celular simulado, «Responder encuesta» con puntaje 1 y «llegó tarde y roto».",
+        "height": 260,
+        "width": 440,
+        "color": 5
+      },
+      "id": "3940944d-7ef4-5a19-806b-8d742540e5a2",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mostrador-encuesta",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "3cd502f1-06e0-5e95-9343-1aade23c939c",
+      "name": "Encuesta recibida",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3c6c5a87-59a0-5aba-b30a-8f5d815f777e"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c97ed322-eae1-50e8-94ed-2d2c8d2b8858",
+              "name": "sim",
+              "value": "http://localhost:5690",
+              "type": "string"
+            },
+            {
+              "id": "6dd9abb9-b691-5bf4-b5a1-6d171db83e12",
+              "name": "pedido",
+              "value": "={{ $json.body.pedido }}",
+              "type": "string"
+            },
+            {
+              "id": "ea15c1b3-9380-584b-8251-f9a0ca48edf3",
+              "name": "telefono",
+              "value": "={{ $json.body.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "68f6dbae-f489-5175-be46-7ec0ae862c6c",
+              "name": "puntaje",
+              "value": "={{ $json.body.puntaje }}",
+              "type": "number"
+            },
+            {
+              "id": "04b52f9f-7df2-5b65-a3ef-694eebe5037a",
+              "name": "comentario",
+              "value": "={{ $json.body.comentario }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a01e000a-62a5-5fc1-a7d9-4c898e3ce2fb",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Encuesta del pedido {{ $json.pedido }}. Puntaje: {{ $json.puntaje }} de 5. Comentario: {{ $json.comentario }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Analizas encuestas de satisfacción de un negocio peruano. Responde SOLO en JSON con: sentimiento (positivo | neutro | negativo), temas (lista: entrega, precio, atención, producto u otro), urgente (true si el cliente está molesto o hubo un daño) y resumen (una frase)."
+            }
+          ]
+        }
+      },
+      "id": "c47b13d6-2cc9-5b7d-9747-216e7deda21e",
+      "name": "Analizar sentimiento",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "deepseek-flash",
+        "options": {
+          "temperature": 0.2,
+          "responseFormat": "json_object"
+        }
+      },
+      "id": "b0debbcc-8e94-536b-817a-53c0d72c8107",
+      "name": "Modelo de IA",
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        380,
+        220
+      ],
+      "credentials": {
+        "deepSeekApi": {
+          "id": "cRutaDeepSeek001",
+          "name": "IA · DeepSeek (o simulado)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"sentimiento\": \"negativo\",\n  \"temas\": [\n    \"entrega\"\n  ],\n  \"urgente\": true,\n  \"resumen\": \"Llegó tarde.\"\n}"
+      },
+      "id": "5bce64b5-ad91-5928-8512-edf5de231b95",
+      "name": "Formato JSON",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        600,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e79581e7-9350-54fa-8c07-6c2c8dae8291",
+                    "leftValue": "={{ $json.output.sentimiento === 'negativo' || $json.output.urgente === true }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "negativo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0dcdd400-c0f7-5705-a1d0-f0c3f6ad33f4",
+                    "leftValue": "={{ $json.output.sentimiento === 'positivo' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "positivo"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "neutro"
+        }
+      },
+      "id": "52df2e64-326c-5b09-9260-0a3cb317c771",
+      "name": "¿Cómo le fue?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/alertas",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nivel: 'urgente', titulo: 'Cliente insatisfecho · ' + $('Config').first().json.pedido, detalle: 'Puntaje: ' + $('Config').first().json.puntaje + '/5\\nComentario: ' + $('Config').first().json.comentario + '\\nTemas: ' + $json.output.temas.join(', ') + '\\nResumen IA: ' + $json.output.resumen }) }}"
+      },
+      "id": "cb866bc7-463e-5278-9b1c-ca119da80b2e",
+      "name": "Alerta urgente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Config').first().json.telefono, texto: 'Lamentamos mucho lo ocurrido con tu pedido ' + $('Config').first().json.pedido + '. Un encargado te llamará hoy para solucionarlo.' }) }}"
+      },
+      "id": "29854d5f-f2ab-5880-8e31-9ed41359220b",
+      "name": "Disculpa inmediata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1260,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Config').first().json.telefono, texto: '¡Gracias por tu compra! Si te gustó, ¿nos dejarías una reseña? Nos ayuda muchísimo.' }) }}"
+      },
+      "id": "ed544910-3422-5443-ad4c-7b86edb3f09d",
+      "name": "Pedir reseña",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/mensajes",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefono: $('Config').first().json.telefono, texto: 'Gracias por tu opinión. La usamos para mejorar.' }) }}"
+      },
+      "id": "eb19feca-c92b-5362-904f-1773a74d3ad0",
+      "name": "Agradecer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "Encuesta recibida": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Analizar sentimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analizar sentimiento": {
+      "main": [
+        [
+          {
+            "node": "¿Cómo le fue?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo de IA": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analizar sentimiento",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato JSON": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Analizar sentimiento",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cómo le fue?": {
+      "main": [
+        [
+          {
+            "node": "Alerta urgente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir reseña",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agradecer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alerta urgente": {
+      "main": [
+        [
+          {
+            "node": "Disculpa inmediata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true,
+    "errorWorkflow": "iP3bG9AQV1f00CGZ"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

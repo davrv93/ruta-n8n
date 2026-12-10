@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Ruta n8n · Automatiza tu negocio con IA · JMD Learning</title>
+<style>
+@font-face{font-family:Inter;src:url(fuentes/Inter-var.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url(fuentes/JetBrainsMono-latin-var.woff2) format('woff2');font-weight:100 800}
+@page{size:A4;margin:0}
+:root{--noche:#1A1D4E;--noche2:#2A2E6E;--oro:#E8B83E;--crema:#F8F4EC;--tinta:#1A1D4E;--suave:#5C6080;--violeta:#5A4FCF;--coral:#EA4B71;--verde:#1F8A5B;--linea:#E3DDD0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:var(--tinta);background:#888}
+.hoja{width:794px;height:1123px;background:var(--crema);position:relative;overflow:hidden;page-break-after:always;margin:0 auto}
+.hoja:last-child{page-break-after:auto}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* Cabecera */
+.banda{background:radial-gradient(circle at 92% 8%,#4A47A8 0,#2E3176 22%,transparent 42%),var(--noche);color:#fff;padding:30px 46px 0;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.marca img{width:46px;height:46px}
+.banda .marca img{filter:brightness(0) invert(1)}
+.pills{display:flex;gap:8px}
+.pill{border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 14px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.pill.oro{background:var(--oro);border-color:var(--oro);color:var(--noche)}
+h1{font-size:38px;line-height:1.06;font-weight:800;letter-spacing:-.02em;margin-top:24px}
+h1 em{font-style:normal;color:var(--oro)}
+.bajada{font-size:14.5px;line-height:1.5;color:#D6D8F2;margin-top:10px;max-width:660px}
+
+/* Imágenes */
+.vitrina{display:grid;grid-template-columns:1fr 133px 133px;gap:12px;margin-top:20px;margin-bottom:-120px;position:relative;z-index:1}
+.vitrina figure{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 10px 28px rgba(10,12,40,.32)}
+.vitrina .lienzo{height:276px;display:flex;flex-direction:column}
+.vitrina .lienzo img{width:100%;flex:1;object-fit:contain;object-position:50% 40%;background:#F5F5F5;display:block;min-height:0}
+.vitrina .cel{height:276px;background:#1d1b1a;border-radius:16px}
+.vitrina .cel img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.vitrina figcaption{font-size:10.5px;line-height:1.35;color:var(--suave);padding:7px 10px;background:#fff;border-top:1px solid var(--linea)}
+.espacio{height:120px}
+
+.cuerpo{padding:18px 46px 0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+h2{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--violeta);margin-bottom:8px}
+ul.lista{list-style:none}
+ul.lista li{position:relative;padding-left:18px;font-size:13.2px;line-height:1.45;margin-bottom:7px}
+ul.lista li::before{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border-radius:2px;background:var(--oro)}
+ul.lista.puntos li::before{border-radius:50%;background:var(--violeta)}
+.caja{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:13px 16px}
+.caja p{font-size:12.8px;line-height:1.48}
+.caja + .caja{margin-top:12px}
+.niveles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.nivel{border-radius:14px;padding:11px 14px;background:#fff;border:1px solid var(--linea)}
+.nivel .n{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--suave)}
+.nivel .t{font-size:15.5px;font-weight:800;margin-top:4px;line-height:1.15}
+.nivel .s{font-size:11.5px;color:var(--suave);margin-top:4px;line-height:1.4}
+.nivel.b{border-top:5px solid #3FA7D6}.nivel.m{border-top:5px solid var(--violeta)}.nivel.a{border-top:5px solid var(--coral)}
+
+/* Pie */
+footer{position:absolute;left:0;right:0;bottom:0;height:104px;gap:20px;border-top:4px solid var(--oro);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 46px}
+.cuando{font-size:13px;color:var(--tinta);white-space:nowrap}
+.cuando b{font-weight:800}
+.chips{display:flex;gap:8px;margin-top:10px}
+.chips span{background:#ECEAF8;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.contacto{display:flex;align-items:center;gap:14px;text-align:right}
+.contacto small{display:block;font-size:12px;color:var(--suave)}
+.contacto strong{display:block;font-size:19px;font-weight:800;margin:2px 0;white-space:nowrap}
+.contacto img{width:80px;height:80px}
+
+/* Página 2 */
+.cab2{display:flex;justify-content:space-between;align-items:center;padding:26px 46px 0}
+.cab2 .marca{color:var(--tinta);font-size:15px}
+.cab2 .marca img{width:36px;height:36px}
+.cab2 .fecha{font-size:12px;font-weight:700;color:var(--suave);letter-spacing:.06em;text-transform:uppercase}
+.titulo2{padding:12px 46px 0;font-size:24px;font-weight:800;letter-spacing:-.01em}
+.titulo2 small{display:block;font-size:13px;font-weight:500;color:var(--suave);margin-top:4px;letter-spacing:0}
+.temario{padding:12px 46px 0}
+.bloque{display:grid;grid-template-columns:128px 1fr;gap:14px;padding:9px 0;border-top:1px solid var(--linea)}
+.bloque:first-child{border-top:0}
+.bloque .et{border-radius:12px;padding:11px 12px;color:#fff}
+.bloque .et .n{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.bloque .et .t{font-size:19px;font-weight:800;margin-top:2px}
+.bloque .et .s{font-size:11px;margin-top:6px;line-height:1.35;opacity:.9}
+.b .et{background:#2C8DBB}.m .et{background:var(--violeta)}.a .et{background:var(--coral)}
+.ses{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:4px 0}
+.ses + .ses{border-top:1px dashed var(--linea)}
+.ses .d{font-size:11.5px;font-weight:800;line-height:1.25;color:var(--tinta)}
+.ses .d span{display:block;font-weight:600;color:var(--suave)}
+.ses .q{font-size:13px;font-weight:700;line-height:1.3}
+.ses .r{font-size:11.4px;color:var(--suave);line-height:1.38;margin-top:2px}
+.ses .r i{font-style:normal;color:var(--coral);font-weight:600}
+.abajo{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;padding:10px 46px 0;align-items:start}
+.trampas{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.trampas span{font-size:10.5px;font-weight:600;background:#FBE7EC;color:#9C2443;border-radius:999px;padding:4px 10px}
+.req{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:12px 46px 0}
+.req b{display:block;font-size:13px;font-weight:800}
+.req p{font-size:11.2px;color:var(--suave);line-height:1.45;margin-top:3px}
+</style></head><body>
+
+<!-- ===================== PÁGINA 1 ===================== -->
+<section class="hoja">
+  <div class="banda">
+    <div class="top">
+      <div class="marca"><img src="img/jmd-logo.svg" alt="">JMD Learning</div>
+      <div class="pills"><span class="pill">Automatización con IA</span><span class="pill oro">Inicia martes 5 de enero</span></div>
+    </div>
+    <h1>Ruta n8n: automatiza tu negocio<br>con <em>flujos, IA y agentes</em></h1>
+    <p class="bajada">En 8 clases en vivo construyes un sistema que atiende por chat, toma pedidos, verifica el Yape, emite la boleta y hace postventa solo. Lo importante te lo pide a ti antes de hacerlo.</p>
+    <div class="vitrina">
+      <figure class="lienzo"><img src="img/n8n-agente-recorte.png" alt="Flujo de n8n con un agente de IA y sus herramientas"><figcaption>Capturas reales del laboratorio: el agente vendedor en n8n y, a la derecha, el cliente compra por chat, paga con Yape y recibe su boleta.</figcaption></figure>
+      <figure class="cel"><img src="img/cel-agente.png" alt="Chat del cliente con el agente"></figure>
+      <figure class="cel"><img src="img/cel-boleta.png" alt="Pago con Yape y boleta en el chat"></figure>
+    </div>
+  </div>
+  <div class="espacio"></div>
+  
+  <div class="cuerpo">
+    <div class="dos">
+      <div>
+        <h2>Lo que aprenderás</h2>
+        <ul class="lista">
+          <li>Crear flujos con formularios, webhooks, decisiones y tareas programadas, sin programar</li>
+          <li>Meter IA dentro del flujo: que entienda pedidos y lea capturas, con respuestas en un formato fijo</li>
+          <li>Construir un agente con herramientas y memoria que vende con tus datos y no inventa precios</li>
+          <li>Poner a una persona en el bucle: aprobar pagos dudosos y publicaciones antes de que salgan</li>
+          <li>Evaluar, vigilar y asegurar tus flujos para dejarlos corriendo en un servidor</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Para quién es</h2>
+        <ul class="lista puntos">
+          <li>Emprendedores y negocios que atienden por WhatsApp y cobran con Yape</li>
+          <li>Desarrolladores que quieren sumar automatización e IA a sus proyectos</li>
+          <li>Quien ya usa IA y quiere que trabaje sola, con reglas y bajo control</li>
+        </ul>
+        <div class="caja" style="margin-top:12px">
+          <h2 style="margin-bottom:6px">Te llevas</h2>
+          <p>Tu «Mostrador IA» funcionando para tu giro: 13 flujos tuyos, un agente evaluado y un laboratorio que corre en tu computadora.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="niveles">
+      <div class="nivel b"><div class="n">Básico · 3 clases</div><div class="t">Flujos que trabajan por ti</div><div class="s">Registro, respuestas con tus datos y reporte diario. Sin programar.</div></div>
+      <div class="nivel m"><div class="n">Medio · 2 clases</div><div class="t">IA dentro del flujo</div><div class="s">La IA entiende el pedido y lee el Yape; la boleta sale sola.</div></div>
+      <div class="nivel a"><div class="n">Avanzado · 3 clases</div><div class="t">Agentes en producción</div><div class="s">Agente vendedor, postventa, evaluación y seguridad.</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div>
+      <div class="cuando"><b>Mar y mié, del 5 al 27 de enero</b> · 8:30 – 9:45 p. m. (Lima)</div>
+      <div class="chips"><span>8 clases en vivo por Zoom</span><span>Con tu aula en jmd-learn.online</span></div>
+    </div>
+    <div class="contacto">
+      <div><small>Inscripciones y consultas</small><strong>WhatsApp 986 149 476</strong><small>jmd-learn.online</small></div>
+      <img src="img/qr-ruta-n8n.svg" alt="QR a WhatsApp">
+    </div>
+  </footer>
+</section>
+
+<!-- ===================== PÁGINA 2 ===================== -->
+<section class="hoja">
+  <div class="cab2">
+    <div class="marca"><img src="img/jmd-logo.svg" alt="">JMD Learning · Ruta n8n</div>
+    <div class="fecha">Enero 2027 · mar y mié · 8:30 p. m.</div>
+  </div>
+  <div class="titulo2">Temario: 8 clases, un solo sistema
+    <small>Cada clase suma una pieza al mismo negocio y tiene su «trampa»: una falla real que tu flujo debe resistir.</small></div>
+
+  <div class="temario">
+    <div class="bloque b">
+      <div class="et"><div class="n">Curso 1</div><div class="t">Básico</div><div class="s">Flujos que trabajan por ti</div></div>
+      <div>
+        <div class="ses"><div class="d">Mar 5 ene<span>Clase 1</span></div><div><div class="q">Tu primer flujo útil: del formulario al cliente registrado</div><div class="r">Formulario, validación, guardar en la API y mensaje de bienvenida. <i>Trampa:</i> el celular mal escrito.</div></div></div>
+        <div class="ses"><div class="d">Mié 6 ene<span>Clase 2</span></div><div><div class="q">Datos y decisiones: un respondedor del catálogo</div><div class="r">Webhook del chat, Switch y respuestas con precios reales. <i>Trampa:</i> la lista vacía y el pedido ajeno.</div></div></div>
+        <div class="ses"><div class="d">Mar 12 ene<span>Clase 3</span></div><div><div class="q">El reloj trabaja por ti: reporte diario de ventas</div><div class="r">Tarea programada, filtros, totales y reporte al dueño. <i>Trampa:</i> el día sin ventas.</div></div></div>
+      </div>
+    </div>
+    <div class="bloque m">
+      <div class="et"><div class="n">Curso 2</div><div class="t">Medio</div><div class="s">IA dentro del flujo</div></div>
+      <div>
+        <div class="ses"><div class="d">Mié 13 ene<span>Clase 4</span></div><div><div class="q">La IA entiende el pedido</div><div class="r">Clasificar y extraer en JSON con DeepSeek; el precio sale de tu base, nunca del modelo. <i>Trampa:</i> pedir más de lo que hay en stock.</div></div></div>
+        <div class="ses"><div class="d">Mar 19 ene<span>Clase 5</span></div><div><div class="q">La IA lee el Yape, tú apruebas lo dudoso y sale la boleta</div><div class="r">Visión, aprobación con un botón, subflujo de boleta con reintentos seguros y aviso de errores. <i>Trampas:</i> captura borrosa, operación repetida y SUNAT caída.</div></div></div>
+      </div>
+    </div>
+    <div class="bloque a">
+      <div class="et"><div class="n">Curso 3</div><div class="t">Avanzado</div><div class="s">Agentes y sistemas en producción</div></div>
+      <div>
+        <div class="ses"><div class="d">Mié 20 ene<span>Clase 6</span></div><div><div class="q">Agente vendedor con herramientas y memoria</div><div class="r">Busca productos, consulta y crea pedidos, recuerda a cada cliente. <i>Trampa:</i> el modelo que inventa un precio.</div></div></div>
+        <div class="ses"><div class="d">Mar 26 ene<span>Clase 7</span></div><div><div class="q">Postventa, contenido y evaluación del agente</div><div class="r">Encuesta con análisis de sentimiento, guion semanal con tu aprobación y pruebas automáticas del agente. <i>Trampa:</i> el 8/8 falso.</div></div></div>
+        <div class="ses"><div class="d">Mié 27 ene<span>Clase 8</span></div><div><div class="q">A producción y presentación del proyecto</div><div class="r">Vigía de salud, entrada con firma, llaves y respaldos en un servidor. Cierre con la prueba de fuego de tu proyecto.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="abajo">
+    <div class="caja">
+      <h2 style="margin-bottom:6px">Proyecto final · «Mostrador IA»</h2>
+      <p>Para tu negocio o para uno de práctica (botica, tienda de ropa, repuestos o academia). Atiende, vende, cobra, emite la boleta y hace postventa. Le sumas dos módulos a elección: WhatsApp real, notas de voz, catálogo desde PDF, multisucursal o un tablero de ventas.</p>
+      <div class="trampas"><span>Captura borrosa</span><span>Yape repetido</span><span>SUNAT caída</span><span>Precio inventado</span><span>Pedido ajeno</span><span>Mensaje vacío</span><span>Sin firma</span><span>Evaluación al 100 %</span></div>
+    </div>
+    <div class="caja">
+      <h2 style="margin-bottom:6px">Cómo es cada clase</h2>
+      <p>75 minutos en vivo: la idea, construir juntos en n8n, activar la trampa y el reto para la casa. Practicas sobre un negocio simulado con chat, panel del dueño, Yape y SUNAT de práctica.</p>
+      <p style="margin-top:6px"><b>Puedes tomar la ruta completa o solo un curso.</b></p>
+    </div>
+  </div>
+
+  <div class="req">
+    <div><b>En Windows, Mac o Linux</b><p>Con Docker, un solo comando levanta todo. n8n y el negocio simulado usan unos 650 MB de RAM.</p></div>
+    <div><b>Sin pagar IA para practicar</b><p>El laboratorio trae un modelo simulado. Con DeepSeek o Gemini reales, cada prueba cuesta céntimos.</p></div>
+    <div><b>Con n8n 3.5</b><p>La versión actual de n8n. Te llevas los flujos en archivos para usarlos en tu propio servidor.</p></div>
+  </div>
+
+  <footer>
+    <div>
+      <div class="cuando"><b>Inicia martes 5 de enero</b> · 8:30 – 9:45 p. m. (Lima)</div>
+      <div class="chips"><span>Básico: 5, 6 y 12</span><span>Medio: 13 y 19</span><span>Avanzado: 20, 26 y 27</span></div>
+    </div>
+    <div class="contacto">
+      <div><small>Inscripciones y consultas</small><strong>WhatsApp 986 149 476</strong><small>jmd-learn.online</small></div>
+      <img src="img/qr-ruta-n8n.svg" alt="QR a WhatsApp">
+    </div>
+  </footer>
+</section>
+</body></html>

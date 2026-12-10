@@ -1,0 +1,256 @@
+{
+  "id": "vHqP4e48o7DtYRKu",
+  "name": "A3 · Puerta segura (firma HMAC antes del agente)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## A3 · Puerta segura\nUn webhook público lo puede llamar cualquiera. Esta puerta solo deja pasar mensajes **firmados** por el simulador (HMAC SHA-256 con un secreto compartido y marca de tiempo de menos de 5 minutos) y los reenvía al agente.\n\n**Cómo probar:** arranca el simulador con `SIM_SECRETO=...`, guarda el mismo secreto en la credencial «Puerta · secreto HMAC» (nunca dentro del flujo) y cambia en Ajustes el webhook del chat a `mostrador-seguro`.\n\n**La trampa:** un `curl` sin firma a `/webhook/mostrador-seguro` tiene que recibir 401.",
+        "height": 320,
+        "width": 460,
+        "color": 5
+      },
+      "id": "f1c042bd-4c37-534e-8bf0-a20329444a63",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mostrador-seguro",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "bf004e4d-3447-56c4-a20b-68297625621a",
+      "name": "Mensaje firmado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "02d849b8-c6d0-5e48-bd10-2f584edd37ce"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6cdfce4f-e82d-51d4-8737-0d7d739c47ea",
+              "name": "sim",
+              "value": "http://localhost:5690",
+              "type": "string"
+            },
+            {
+              "id": "69600ecb-9d6b-5b9b-bcbb-7b25c079e6f7",
+              "name": "agente",
+              "value": "http://localhost:5678/webhook/mostrador-chat",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "d714dfe7-523f-55e5-a5ec-790ef75a9150",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.headers['x-marca-tiempo'] + '.' + JSON.stringify($json.body) }}",
+        "dataPropertyName": "firma_esperada",
+        "encoding": "hex"
+      },
+      "id": "291e6df9-3910-51a2-8ce6-401b4101473a",
+      "name": "Calcular firma",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "crypto": {
+          "id": "cRutaHmac0000001",
+          "name": "Puerta · secreto HMAC"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d1405e74-302d-5002-8704-c17c901e2236",
+              "leftValue": "={{ ('sha256=' + $json.firma_esperada) === $json.headers['x-firma'] && Math.abs($now.toSeconds() - Number($json.headers['x-marca-tiempo'])) < 300 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "9495877a-98fc-5013-9587-a0b534f8c1c7",
+      "name": "¿Firma válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.agente }}",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "id": "0d4ac23d-7c31-563e-8607-a21ff2d0fcd8",
+      "name": "Pasar al agente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: $json.respuesta }) }}",
+        "options": {}
+      },
+      "id": "2f0c5856-dfac-5a3c-9f60-ced9bc8dc04a",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: 'Firma inválida.' }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "6d976a6c-d5ad-5242-86a8-50da71539dfe",
+      "name": "Rechazar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Mensaje firmado": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Calcular firma",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular firma": {
+      "main": [
+        [
+          {
+            "node": "¿Firma válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Firma válida?": {
+      "main": [
+        [
+          {
+            "node": "Pasar al agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechazar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pasar al agente": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true,
+    "errorWorkflow": "iP3bG9AQV1f00CGZ"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

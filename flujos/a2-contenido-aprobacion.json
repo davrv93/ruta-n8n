@@ -1,0 +1,425 @@
+{
+  "id": "cAPDHkRs2WWV2fTf",
+  "name": "A2 · Contenido semanal con aprobación (dato → guion → tú apruebas → publicar)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## A2 · Contenido con aprobación\nCada domingo a las 7:00 p. m. toma el producto más vendido de la semana, la IA escribe un guion de 30 s y **espera tu aprobación** antes de publicar.\n\n**Nodos:** Schedule, Code, LLM Chain, Wait (aprobación), HTTP Request.\n\n**Regla:** nada se publica sin que una persona lo apruebe.\n\n**Reto:** convierte el guion en voz con un modelo TTS y en video con tu herramienta favorita.",
+        "height": 280,
+        "width": 440,
+        "color": 5
+      },
+      "id": "2dd70974-0e13-54ec-9ca9-a544417b575c",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 19 * * 0"
+            }
+          ]
+        }
+      },
+      "id": "be8d8c14-056c-5b9b-aa4b-e82580430dc5",
+      "name": "Domingos 7 p. m.",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "786a7c17-fcee-58a3-a1b1-61a8c3bce420",
+      "name": "Probar ahora",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "22cd4717-19a0-5019-9505-a49dfa87362d",
+              "name": "sim",
+              "value": "http://localhost:5690",
+              "type": "string"
+            },
+            {
+              "id": "05dbb85e-7148-58ce-ab09-ab15005278a9",
+              "name": "desde",
+              "value": "={{ $now.minus({ days: 7 }).toUTC().toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c311fa1b-f284-5cee-b08f-0190d63802e2",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/pedidos",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "desde",
+              "value": "={{ $json.desde }}"
+            }
+          ]
+        }
+      },
+      "id": "1575e039-3bae-5443-b473-b99a97dfc943",
+      "name": "Pedidos de la semana",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.sim }}/api/productos",
+        "options": {}
+      },
+      "id": "eb83d11f-aa49-5b4c-adc6-3e6c8037c751",
+      "name": "Catálogo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const pedidos = $('Pedidos de la semana').all().map(i => i.json).filter(p => p.codigo && p.estado !== 'anulado');\nconst catalogo = $input.all().map(i => i.json);\nconst cuenta = {};\nfor (const p of pedidos) for (const it of p.items) cuenta[it.sku] = (cuenta[it.sku] || 0) + it.cantidad;\nconst [sku, unidades] = Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0] || [catalogo[0].sku, 0];\nconst producto = catalogo.find(p => p.sku === sku);\nreturn [{ json: { producto, unidades } }];\n"
+      },
+      "id": "ddf95bb6-be25-507b-8e9f-e3c84871110f",
+      "name": "Producto estrella",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Escribe el guion de un video de 30 segundos para redes del producto «{{ $json.producto.nombre }}», que cuesta S/ {{ $json.producto.precio.toFixed(2) }}. Esta semana se vendieron {{ $json.unidades }} unidades.",
+        "hasOutputParser": false,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Eres guionista de videos cortos para pequeños negocios del Perú. Escribe 3 escenas con tiempo, imagen y voz. Usa SOLO el precio que te dan. Español peruano, cálido, sin exagerar."
+            }
+          ]
+        }
+      },
+      "id": "c149bb7e-a0f5-585c-a6c2-1f9b2ef6eb3f",
+      "name": "Escribir guion",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "deepseek-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "4d5de998-8517-5c42-9765-cab2f9b54ef2",
+      "name": "Modelo de IA",
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        220
+      ],
+      "credentials": {
+        "deepSeekApi": {
+          "id": "cRutaDeepSeek001",
+          "name": "IA · DeepSeek (o simulado)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/alertas",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nivel: 'aprobacion', titulo: 'Guion de la semana: ' + $('Producto estrella').first().json.producto.nombre, detalle: $json.text, acciones: [{ texto: 'Aprobar', url: $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'decision=aprobar' }, { texto: 'Rechazar', url: $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'decision=rechazar' }] }) }}"
+      },
+      "id": "0fdbab86-ab04-59df-97d8-d5ea0ac4da36",
+      "name": "Pedir aprobación",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "GET",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 2,
+        "resumeUnit": "hours",
+        "options": {}
+      },
+      "id": "2902a68e-1091-50cb-a734-0c9f248d42e6",
+      "name": "Esperar decisión",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        0
+      ],
+      "webhookId": "734909e4-3de9-517c-875d-982d1a55c7a7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "732b458e-2cca-58d3-98f6-f7e47cf38983",
+              "leftValue": "={{ $json.query && $json.query.decision === 'aprobar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "26c5fff0-dd17-5ada-861c-d8181b1e790a",
+      "name": "¿Aprobado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.sim }}/api/publicaciones",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ canal: 'redes', texto: $('Escribir guion').first().json.text, aprobado_por: 'dueño' }) }}"
+      },
+      "id": "7b6d1c07-f603-5675-8d45-8e5da06d7b99",
+      "name": "Publicar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f7169fb4-aa6e-52b0-90e9-37e18a6b1efd",
+      "name": "Descartado",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Domingos 7 p. m.": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probar ahora": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Pedidos de la semana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedidos de la semana": {
+      "main": [
+        [
+          {
+            "node": "Catálogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Catálogo": {
+      "main": [
+        [
+          {
+            "node": "Producto estrella",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Producto estrella": {
+      "main": [
+        [
+          {
+            "node": "Escribir guion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escribir guion": {
+      "main": [
+        [
+          {
+            "node": "Pedir aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir aprobación": {
+      "main": [
+        [
+          {
+            "node": "Esperar decisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar decisión": {
+      "main": [
+        [
+          {
+            "node": "¿Aprobado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo de IA": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Escribir guion",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Aprobado?": {
+      "main": [
+        [
+          {
+            "node": "Publicar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Descartado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true,
+    "errorWorkflow": "iP3bG9AQV1f00CGZ"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Ruta n8n · JMD Learning · enero</title>
+<style>
+@font-face{font-family:Inter;src:url(fuentes/Inter-var.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url(fuentes/JetBrainsMono-latin-var.woff2) format('woff2');font-weight:100 800}
+@font-face{font-family:Fredoka;src:url(fuentes/Fredoka-latin-var.woff2) format('woff2');font-weight:300 700}
+:root{--crema:#FFF4DE;--sol:#FFC93C;--tinta:#1B1F3B;--suave:#5A5F80;--coral:#EA4B71;--verde:#2BB673;--azul:#2C8DBB;--violeta:#5A4FCF}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px}
+body{background:var(--crema);color:var(--tinta);font-family:Inter,sans-serif;position:relative;overflow:hidden;
+  background-image:radial-gradient(rgba(27,31,59,.07) 2px,transparent 2px);background-size:28px 28px}
+.lienzo-flyer{position:absolute;inset:0;padding:50px 60px 186px;display:flex;flex-direction:column;height:1350px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.marca{display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:22px;letter-spacing:.2em}
+.marca img{width:72px;height:72px}
+.inicio{display:flex;align-items:center;gap:10px;background:var(--coral);color:#fff;font-weight:800;font-size:22px;letter-spacing:.04em;padding:12px 24px;border-radius:999px;border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta)}
+.inicio i{width:12px;height:12px;border-radius:50%;background:#fff}
+
+.heroe{display:grid;grid-template-columns:1fr 290px;gap:30px;margin-top:30px;align-items:start}
+.kicker{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:21px;letter-spacing:.2em;color:var(--coral)}
+h1{font-family:Fredoka,sans-serif;font-weight:700;font-size:96px;line-height:.95;letter-spacing:-.01em;margin-top:16px}
+h1 span{display:inline-block;background:var(--sol);padding:0 18px 8px;border-radius:22px;transform:rotate(-2.5deg);margin:8px 0 4px;border:3px solid var(--tinta)}
+.sub{font-size:27px;line-height:1.32;font-weight:500;color:var(--suave);margin-top:24px}
+.sub b{color:var(--tinta);font-weight:700}
+.cadena{display:flex;align-items:center;gap:8px;margin-top:24px;flex-wrap:wrap}
+.cadena span{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;background:#fff;border:2.5px solid var(--tinta);border-radius:12px;padding:7px 11px}
+.cadena b{font-size:20px;color:var(--suave)}
+.cel{border:4px solid var(--tinta);border-radius:34px;overflow:hidden;box-shadow:8px 8px 0 var(--tinta);transform:rotate(2deg);height:560px;background:#1d1b1a;margin-top:6px}
+.cel img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+
+.niveles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:auto}
+.nivel{background:#fff;border:3px solid var(--tinta);border-radius:24px;padding:18px 20px 20px;box-shadow:6px 6px 0 var(--tinta)}
+.nivel .n{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;letter-spacing:.14em}
+.nivel .q{font-family:Fredoka,sans-serif;font-weight:600;font-size:30px;line-height:1.05;margin-top:8px}
+.nivel .r{font-size:18px;font-weight:600;line-height:1.3;color:var(--suave);margin-top:10px}
+.b .n{color:var(--azul)}.m .n{color:var(--violeta)}.a .n{color:var(--coral)}
+.nivel.a{background:var(--sol)}.nivel.a .r{color:var(--tinta)}
+
+.fecha{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:30px;background:var(--tinta);color:#fff;border-radius:26px;padding:22px 30px;margin-top:30px}
+.fecha .d{font-family:Fredoka,sans-serif;font-weight:700;font-size:50px;line-height:1}
+.fecha .d small{display:block;font-size:22px;letter-spacing:.06em;color:var(--sol);margin-bottom:6px}
+.fecha .h{font-size:36px;font-weight:800}
+.fecha .l{font-size:18px;font-weight:600;color:#C9CCE8;margin-top:6px}
+
+footer{position:absolute;left:0;right:0;bottom:0;height:150px;background:var(--tinta);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 60px}
+footer .w{font-size:22px;font-weight:600;color:#C9CCE8}
+footer .w b{display:block;font-family:Fredoka,sans-serif;font-size:46px;font-weight:700;color:#fff;margin-top:4px}
+footer .w b i{font-style:normal;color:var(--verde)}
+footer .qr{display:flex;align-items:center;gap:16px;font-size:18px;font-weight:600;color:#C9CCE8;text-align:right}
+footer .qr img{width:112px;height:112px;background:#fff;border-radius:12px;padding:6px}
+</style></head><body>
+<div class="lienzo-flyer">
+
+<div class="top">
+  <div class="marca"><img src="img/jmd-logo.svg" alt="">JMD LEARNING</div>
+  <div class="inicio"><i></i>INICIA MAR 5 ENE</div>
+</div>
+
+<div class="heroe">
+  <div>
+    <div class="kicker">RUTA EN VIVO · 8 CLASES</div>
+    <h1>Automatiza tu negocio con <span>n8n + IA</span></h1>
+    <p class="sub">Un sistema que <b>atiende, vende, cobra con Yape y emite la boleta</b> solo. Tú apruebas lo importante.</p>
+    <div class="cadena"><span>chat</span><b>→</b><span>agente IA</span><b>→</b><span>Yape</span><b>→</b><span>boleta</span></div>
+  </div>
+  <div class="cel"><img src="img/cel-agente.png" alt="El agente vendiendo por chat"></div>
+</div>
+
+<div class="niveles">
+  <div class="nivel b"><div class="n">BÁSICO · 3 CLASES</div><div class="q">Flujos que trabajan por ti</div><div class="r">5, 6 y 12 de enero</div></div>
+  <div class="nivel m"><div class="n">MEDIO · 2 CLASES</div><div class="q">IA dentro del flujo</div><div class="r">13 y 19 de enero</div></div>
+  <div class="nivel a"><div class="n">AVANZADO · 3 CLASES</div><div class="q">Agentes en producción</div><div class="r">20, 26 y 27 de enero</div></div>
+</div>
+
+<div class="fecha">
+  <div class="d"><small>MARTES Y MIÉRCOLES</small>5 – 27 ene</div>
+  <div><div class="h">8:30 – 9:45 p. m.</div><div class="l">Hora de Lima · En vivo por Zoom · Ruta completa o un solo curso</div></div>
+</div>
+
+</div>
+<footer>
+  <div class="w">Inscríbete por WhatsApp<b><i>+51</i> 986 149 476</b></div>
+  <div class="qr"><span>Escanea<br>y escríbenos</span><img src="img/qr-ruta-n8n.svg" alt="QR a WhatsApp"></div>
+</footer>
+</body></html>
