@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convierte CURRICULO.md en difusion/curriculo.html (A4, mismo estilo del brochure).
+"""Convierte CURRICULO.md y AGENDA.md en difusion/curriculo.html y difusion/agenda.html (A4, estilo del brochure).
 
     python3 -m pip install markdown      # una vez
     python3 difusion/curriculo_html.py && node difusion/render.cjs
@@ -10,16 +10,16 @@ import re
 import markdown
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-md = (RAIZ / "CURRICULO.md").read_text(encoding="utf-8")
-
-# El título va en la portada; el resto es el cuerpo.
-titulo, cuerpo = md.split("\n", 1)
-titulo = titulo.lstrip("# ").strip()
-html = markdown.markdown(cuerpo, extensions=["tables", "sane_lists"])
-# Cada curso empieza en página nueva.
-html = re.sub(r"<h2>(Curso \d)", r'<h2 class="salto">\1', html)
-# Los enlaces relativos (PROYECTO.md) apuntan al repo público.
-html = html.replace('href="PROYECTO.md"', 'href="https://github.com/davrv93/ruta-n8n/blob/main/PROYECTO.md"')
+REPO = "https://github.com/davrv93/ruta-n8n/blob/main/"
+DOCS = [
+    # (markdown, html, bajada de la portada, h2 que empiezan página nueva, clase del body)
+    ("CURRICULO.md", "curriculo.html",
+     "Currículo de la ruta: 3 cursos y 8 clases en vivo para construir un negocio que atiende, vende, cobra y factura con n8n e IA.",
+     r"Curso \d", "curriculo"),
+    ("AGENDA.md", "agenda.html",
+     "Qué vas a saber hacer y qué hacemos en cada clase, hora por hora.",
+     r"(?!)", "agenda"),  # sin salto forzado: cada clase evita partirse
+]
 
 CSS = """
 @font-face{font-family:Inter;src:url(fuentes/Inter-var.woff2) format('woff2');font-weight:100 900}
@@ -51,17 +51,32 @@ code{font-family:"JetBrains Mono",monospace;font-size:8.8pt;background:#F1EEE6;b
 strong{font-weight:700}
 a{color:var(--violeta)}
 hr{border:0;margin:0}
+.agenda table{break-inside:avoid}
+.agenda td:first-child{white-space:nowrap;font-weight:700;width:92px}
+.agenda h3{margin-top:14px}
 """
 
-pagina = f"""<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>{titulo} · JMD Learning</title><style>{CSS}</style></head><body>
+
+def convertir(origen, destino, bajada, salto, clase):
+    md = (RAIZ / origen).read_text(encoding="utf-8")
+    titulo, cuerpo = md.split("\n", 1)  # el título va en la portada
+    titulo = titulo.lstrip("# ").strip()
+    html = markdown.markdown(cuerpo, extensions=["tables", "sane_lists"])
+    html = re.sub(rf"<h2>({salto})", r'<h2 class="salto">\1', html)
+    html = re.sub(r'href="([A-Z]+\.md)"', rf'href="{REPO}\1"', html)  # enlaces al repo público
+    pagina = f"""<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>{titulo} · JMD Learning</title><style>{CSS}</style></head><body class="{clase}">
 <div class="portada">
   <div class="marca"><img src="img/jmd-logo.svg" alt="">JMD Learning</div>
   <h1>{titulo}</h1>
-  <p>Currículo de la ruta: 3 cursos y 8 clases en vivo para construir un negocio que atiende, vende, cobra y factura con n8n e IA.</p>
+  <p>{bajada}</p>
   <div class="chips"><span>Básico · 3 clases</span><span>Medio · 2 clases</span><span>Avanzado · 3 clases</span><span>Mar y mié · 5 al 27 de enero · 8:30 p. m.</span></div>
 </div>
 {html}
 </body></html>"""
-(RAIZ / "difusion" / "curriculo.html").write_text(pagina, encoding="utf-8")
-print("difusion/curriculo.html")
+    (RAIZ / "difusion" / destino).write_text(pagina, encoding="utf-8")
+    print("difusion/" + destino)
+
+
+for doc in DOCS:
+    convertir(*doc)

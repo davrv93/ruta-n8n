@@ -47,17 +47,19 @@ const revisar = (p) => p.evaluate(() => [...document.querySelectorAll('.hoja, .l
     await p.screenshot({ path: OUT + '/Flyer-Ruta-n8n-1080x1350.png' });
     await p.screenshot({ path: OUT + '/Flyer-Ruta-n8n-whatsapp.jpg', type: 'jpeg', quality: 90 });
   }
-  if (fs.existsSync(DIR + '/curriculo.html')) {
+  // Documentos largos: currículo (instructor) y agenda (alumnos), con número de página al pie.
+  for (const [html, pdf] of [['curriculo.html', 'Curriculo-Ruta-n8n-JMD.pdf'], ['agenda.html', 'Agenda-Ruta-n8n-JMD.pdf']]) {
+    if (!fs.existsSync(DIR + '/' + html)) continue;
     p = await b.newPage();
     p.on('pageerror', (e) => errores.push(e.message));
-    await p.goto('file://' + DIR + '/curriculo.html', { waitUntil: 'networkidle' });
+    await p.goto('file://' + DIR + '/' + html, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
     await p.pdf({
-      path: OUT + '/Curriculo-Ruta-n8n-JMD.pdf', preferCSSPageSize: true, printBackground: true,
+      path: OUT + '/' + pdf, preferCSSPageSize: true, printBackground: true,
       displayHeaderFooter: true, headerTemplate: '<span></span>',
       footerTemplate: '<div style="width:100%;font:8px Helvetica,Arial,sans-serif;color:#5C6080;padding:0 17mm;display:flex;justify-content:space-between"><span>Ruta n8n · JMD Learning · jmd-learn.online</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
     });
-    console.log('curriculo PDF listo');
+    console.log(pdf, 'listo');
   }
   console.log('errores JS:', errores.length ? errores : 'ninguno');
   await b.close();

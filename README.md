@@ -1,6 +1,6 @@
 # Ruta n8n · laboratorio
 
-Material de la ruta **n8n Básico → Medio → Avanzado** (8 sesiones: 3 + 2 + 3). El plan de clases está en
+Material de la ruta **n8n Básico → Medio → Avanzado** (8 sesiones: 3 + 2 + 3). La versión corta para alumnos (agenda por horas y habilidades) está en [AGENDA.md](AGENDA.md); el plan completo de clases está en
 [CURRICULO.md](CURRICULO.md) y el proyecto final en [PROYECTO.md](PROYECTO.md).
 
 ```

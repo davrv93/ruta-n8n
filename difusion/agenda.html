@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Ruta n8n · Agenda y habilidades · JMD Learning</title><style>
+@font-face{font-family:Inter;src:url(fuentes/Inter-var.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url(fuentes/JetBrainsMono-latin-var.woff2) format('woff2');font-weight:100 800}
+@page{size:A4;margin:16mm 17mm 18mm}
+:root{--noche:#1A1D4E;--oro:#E8B83E;--suave:#5C6080;--violeta:#5A4FCF;--coral:#EA4B71;--linea:#E3DDD0}
+*{box-sizing:border-box}
+body{font-family:Inter,sans-serif;color:var(--noche);font-size:10.6pt;line-height:1.5;margin:0}
+.portada{background:var(--noche);color:#fff;border-radius:14px;padding:26px 30px;margin-bottom:18px;
+  background:radial-gradient(circle at 92% 0%,#4A47A8 0,#2E3176 25%,transparent 50%),var(--noche)}
+.portada .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:12pt}
+.portada .marca img{width:34px;height:34px;filter:brightness(0) invert(1)}
+.portada h1{font-size:22pt;line-height:1.1;margin:16px 0 6px;letter-spacing:-.01em}
+.portada p{margin:0;color:#D6D8F2;font-size:10.5pt}
+.portada .chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.portada .chips span{background:var(--oro);color:var(--noche);border-radius:999px;padding:4px 11px;font-size:9pt;font-weight:700}
+h2{font-size:15pt;margin:22px 0 8px;padding-bottom:5px;border-bottom:3px solid var(--oro);break-after:avoid}
+h2 + p, h3 + p{break-after:avoid}
+h2.salto{break-before:page;margin-top:0}
+h3{font-size:12pt;margin:16px 0 4px;color:var(--violeta);break-after:avoid}
+p{margin:6px 0}
+ul{margin:4px 0 8px;padding-left:18px}
+li{margin:2px 0;break-inside:avoid}
+table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:9.6pt;break-inside:auto}
+th,td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--linea)}
+th{font-size:8.6pt;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);border-bottom:2px solid var(--noche)}
+tr{break-inside:avoid}
+code{font-family:"JetBrains Mono",monospace;font-size:8.8pt;background:#F1EEE6;border-radius:4px;padding:1px 4px}
+strong{font-weight:700}
+a{color:var(--violeta)}
+hr{border:0;margin:0}
+.agenda table{break-inside:avoid}
+.agenda td:first-child{white-space:nowrap;font-weight:700;width:92px}
+.agenda h3{margin-top:14px}
+</style></head><body class="agenda">
+<div class="portada">
+  <div class="marca"><img src="img/jmd-logo.svg" alt="">JMD Learning</div>
+  <h1>Ruta n8n · Agenda y habilidades</h1>
+  <p>Qué vas a saber hacer y qué hacemos en cada clase, hora por hora.</p>
+  <div class="chips"><span>Básico · 3 clases</span><span>Medio · 2 clases</span><span>Avanzado · 3 clases</span><span>Mar y mié · 5 al 27 de enero · 8:30 p. m.</span></div>
+</div>
+<p>8 clases en vivo por Zoom, <strong>martes y miércoles del 5 al 27 de enero de 2027, de 8:30 a 9:45 p. m.</strong> (hora de Lima).
+En todas construyes el mismo sistema, <strong>el Mostrador</strong>: un negocio que atiende por chat, vende, cobra con Yape, emite la
+boleta y hace postventa solo, y que te pide permiso para lo importante. Cada clase suma una pieza y trae una
+<strong>trampa</strong>, una falla real que tu flujo tiene que resistir.</p>
+<table>
+<thead>
+<tr>
+<th>Curso</th>
+<th>Clases</th>
+<th>Fechas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Básico · Flujos que trabajan por ti</td>
+<td>3</td>
+<td>mar 5, mié 6 y mar 12</td>
+</tr>
+<tr>
+<td>Medio · IA dentro del flujo</td>
+<td>2</td>
+<td>mié 13 y mar 19</td>
+</tr>
+<tr>
+<td>Avanzado · Agentes y sistemas en producción</td>
+<td>3</td>
+<td>mié 20, mar 26 y mié 27</td>
+</tr>
+</tbody>
+</table>
+<p>Puedes tomar la ruta completa o solo un curso.</p>
+<h2>Lo que vas a saber hacer</h2>
+<p><strong>Al terminar el Básico</strong></p>
+<ul>
+<li>Crear flujos que arrancan solos: con un formulario, un mensaje (webhook) o una hora del día.</li>
+<li>Mover y transformar datos entre nodos con expresiones.</li>
+<li>Tomar decisiones dentro del flujo (If, Switch, Filter) y validar antes de guardar.</li>
+<li>Conectar cualquier API con HTTP Request y armar reportes automáticos.</li>
+</ul>
+<p><strong>Al terminar el Medio</strong></p>
+<ul>
+<li>Usar un modelo de IA (DeepSeek o Gemini) dentro de un flujo con respuestas en JSON que el flujo entiende.</li>
+<li>Leer imágenes con IA (capturas de pago) y desconfiar de lo que el modelo responde.</li>
+<li>Poner a una persona en el bucle: el flujo espera tu aprobación antes de seguir.</li>
+<li>Dividir en subflujos, reintentar sin cobrar dos veces y avisar cuando algo falla.</li>
+</ul>
+<p><strong>Al terminar el Avanzado</strong></p>
+<ul>
+<li>Construir un agente de IA con herramientas y memoria que trabaja con tus datos reales.</li>
+<li>Ponerle barandas: validar lo que dice antes de que llegue al cliente.</li>
+<li>Evaluar al agente con casos de prueba automáticos.</li>
+<li>Proteger tus webhooks con firma, vigilar la salud del sistema y dejarlo corriendo en un servidor con Docker y respaldos.</li>
+</ul>
+<p><strong>En toda la ruta:</strong> diseñar pensando en lo que puede fallar, cuidar los datos de cada cliente y controlar cuánto
+cuesta la IA.</p>
+<h2>Agenda por horas</h2>
+<h3>Clase 1 · Mar 5 ene · Tu primer flujo útil</h3>
+<table>
+<thead>
+<tr>
+<th>Hora</th>
+<th>Qué hacemos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8:30 – 8:45</td>
+<td>Levantamos el laboratorio (<code>docker compose up -d</code>) y recorremos n8n y el Mostrador</td>
+</tr>
+<tr>
+<td>8:45 – 9:20</td>
+<td>Construimos: formulario → limpiar datos → validar celular → guardar cliente → bienvenida</td>
+</tr>
+<tr>
+<td>9:20 – 9:35</td>
+<td>Trampa: el celular mal escrito y el cliente que se registra dos veces</td>
+</tr>
+<tr>
+<td>9:35 – 9:45</td>
+<td>Publicar el flujo · reto: agregar «Distrito» al registro</td>
+</tr>
+</tbody>
+</table>
+<h3>Clase 2 · Mié 6 ene · Datos y decisiones</h3>
+<table>
+<thead>
+<tr>
+<th>Hora</th>
+<th>Qué hacemos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8:30 – 8:40</td>
+<td>Webhooks y Switch: cómo el flujo «escucha» el chat</td>
+</tr>
+<tr>
+<td>8:40 – 9:25</td>
+<td>Construimos el respondedor: horario, precios y estado del pedido con datos reales</td>
+</tr>
+<tr>
+<td>9:25 – 9:40</td>
+<td>Trampa: la búsqueda sin resultados y el pedido de otro cliente</td>
+</tr>
+<tr>
+<td>9:40 – 9:45</td>
+<td>Reto: «¿llegan a mi distrito?» con la tarifa de delivery</td>
+</tr>
+</tbody>
+</table>
+<h3>Clase 3 · Mar 12 ene · El reloj trabaja por ti</h3>
+<table>
+<thead>
+<tr>
+<th>Hora</th>
+<th>Qué hacemos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8:30 – 8:40</td>
+<td>Tareas programadas y zona horaria</td>
+</tr>
+<tr>
+<td>8:40 – 9:25</td>
+<td>Construimos el reporte diario: pedidos → filtrar → totales → tabla HTML → aviso al dueño</td>
+</tr>
+<tr>
+<td>9:25 – 9:40</td>
+<td>Trampa: el día sin ventas</td>
+</tr>
+<tr>
+<td>9:40 – 9:45</td>
+<td>Reto: enviarlo también por correo o a Google Sheets</td>
+</tr>
+</tbody>
+</table>
+<h3>Clase 4 · Mié 13 ene · La IA entiende el pedido</h3>
+<table>
+<thead>
+<tr>
+<th>Hora</th>
+<th>Qué hacemos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8:30 – 8:40</td>
+<td>IA dentro del flujo: modelo, prompt y salida en JSON</td>
+</tr>
+<tr>
+<td>8:40 – 9:25</td>
+<td>Construimos: chat → la IA extrae productos y cantidades → crear el pedido → confirmar con el total</td>
+</tr>
+<tr>
+<td>9:25 – 9:40</td>
+<td>Trampa: pedir más de lo que hay en stock</td>
+</tr>
+<tr>
+<td>9:40 – 9:45</td>
+<td>Reto: que entienda «lo mismo de la vez pasada»</td>
+</tr>
+</tbody>
+</table>
+<h3>Clase 5 · Mar 19 ene · La IA lee el Yape y sale la boleta</h3>
+<table>
+<thead>
+<tr>
+<th>Hora</th>
+<th>Qué hacemos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8:30 – 8:35</td>
+<td>Visión con IA y aprobación humana</td>
+</tr>
+<tr>
+<td>8:35 – 9:05</td>
+<td>Construimos: captura → la IA lee monto y operación → aprobar lo dudoso con un botón</td>
+</tr>
+<tr>
+<td>9:05 – 9:25</td>
+<td>Subflujo de boleta: SUNAT de práctica, reintentos seguros y aviso de errores</td>
+</tr>
+<tr>
+<td>9:25 – 9:40</td>
+<td>Trampas: captura borrosa, operación repetida y SUNAT caída</td>
+</tr>
+<tr>
+<td>9:40 – 9:45</td>
+<td>Reto: avisar al cliente cuando su pedido salga a reparto</td>
+</tr>
+</tbody>
+</table>
+<h3>Clase 6 · Mié 20 ene · Agente vendedor</h3>
+<table>
+<thead>
+<tr>
+<th>Hora</th>
+<th>Qué hacemos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8:30 – 8:40</td>
+<td>Qué es un agente: modelo, herramientas y memoria</td>
+</tr>
+<tr>
+<td>8:40 – 9:25</td>
+<td>Construimos: agente con 4 herramientas (buscar, consultar, crear pedido, info del negocio) y memoria por cliente</td>
+</tr>
+<tr>
+<td>9:25 – 9:40</td>
+<td>Trampa: el modelo que inventa un precio, y el validador que lo detiene</td>
+</tr>
+<tr>
+<td>9:40 – 9:45</td>
+<td>Reto: una herramienta nueva para tu giro</td>
+</tr>
+</tbody>
+</table>
+<h3>Clase 7 · Mar 26 ene · Postventa, contenido y evaluación</h3>
+<table>
+<thead>
+<tr>
+<th>Hora</th>
+<th>Qué hacemos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8:30 – 8:35</td>
+<td>Lo que pasa después de vender</td>
+</tr>
+<tr>
+<td>8:35 – 9:00</td>
+<td>Encuesta → la IA lee el sentimiento → alerta urgente o pedido de reseña</td>
+</tr>
+<tr>
+<td>9:00 – 9:25</td>
+<td>Guion semanal con tu aprobación y evaluación automática del agente</td>
+</tr>
+<tr>
+<td>9:25 – 9:40</td>
+<td>Trampa: la evaluación que aprueba todo sin probar nada</td>
+</tr>
+<tr>
+<td>9:40 – 9:45</td>
+<td>Reto: 12 casos de prueba de tu propio negocio</td>
+</tr>
+</tbody>
+</table>
+<h3>Clase 8 · Mié 27 ene · A producción y presentación</h3>
+<table>
+<thead>
+<tr>
+<th>Hora</th>
+<th>Qué hacemos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8:30 – 9:00</td>
+<td>Vigía de salud, webhook con firma, llave de cifrado y respaldos en git</td>
+</tr>
+<tr>
+<td>9:00 – 9:40</td>
+<td>Presentación de proyectos con la prueba de fuego en vivo</td>
+</tr>
+<tr>
+<td>9:40 – 9:45</td>
+<td>Cierre y siguientes pasos</td>
+</tr>
+</tbody>
+</table>
+<h2>Proyecto final · «Mostrador IA»</h2>
+<p>Tu sistema completo, para tu negocio o para uno de práctica (botica, tienda de ropa, repuestos o academia), más dos
+módulos a elección: WhatsApp real, notas de voz, catálogo desde PDF, multisucursal o un tablero de ventas. En la
+última clase lo pruebas en vivo contra 8 trampas.</p>
+<h2>Qué necesitas</h2>
+<p>Una computadora con Windows, Mac o Linux y Docker Desktop. El laboratorio usa unos 650 MB de RAM y trae una IA
+simulada, así que practicar no cuesta nada. Para usar DeepSeek o Gemini reales solo cambias la llave.</p>
+<p>Material: <a href="https://github.com/davrv93/ruta-n8n">github.com/davrv93/ruta-n8n</a> · Inscripciones: WhatsApp 986 149 476</p>
+</body></html>
