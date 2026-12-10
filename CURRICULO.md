@@ -19,8 +19,8 @@ Martes y miércoles, de 8:30 a 9:45 p. m. (Lima), por Zoom. Brochure y flyer en 
 | Mié 20 ene | A1 · Agente vendedor con herramientas y memoria |
 | Mar 26 ene | A2 · Postventa, contenido y evaluación |
 | Mié 27 ene | A3 · A producción + presentación del proyecto |
+
 Horario validado el 10-12-2026: sin sábado bíblico ni jueves.
-se cruza con esta ruta.
 
 Con 75 minutos, cada sesión queda: 10 min de idea · 45 min construyendo · 15 min de trampa · 5 min de reto. En la
 sesión del 19 de enero, M3 se arma a partir del flujo importado: solo se construye en vivo la salida de error y el
