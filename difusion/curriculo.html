@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Ruta n8n · Automatiza tu negocio con IA · JMD Learning</title><style>
+@font-face{font-family:Inter;src:url(fuentes/Inter-var.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url(fuentes/JetBrainsMono-latin-var.woff2) format('woff2');font-weight:100 800}
+@page{size:A4;margin:16mm 17mm 18mm}
+:root{--noche:#1A1D4E;--oro:#E8B83E;--suave:#5C6080;--violeta:#5A4FCF;--coral:#EA4B71;--linea:#E3DDD0}
+*{box-sizing:border-box}
+body{font-family:Inter,sans-serif;color:var(--noche);font-size:10.6pt;line-height:1.5;margin:0}
+.portada{background:var(--noche);color:#fff;border-radius:14px;padding:26px 30px;margin-bottom:18px;
+  background:radial-gradient(circle at 92% 0%,#4A47A8 0,#2E3176 25%,transparent 50%),var(--noche)}
+.portada .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:12pt}
+.portada .marca img{width:34px;height:34px;filter:brightness(0) invert(1)}
+.portada h1{font-size:22pt;line-height:1.1;margin:16px 0 6px;letter-spacing:-.01em}
+.portada p{margin:0;color:#D6D8F2;font-size:10.5pt}
+.portada .chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.portada .chips span{background:var(--oro);color:var(--noche);border-radius:999px;padding:4px 11px;font-size:9pt;font-weight:700}
+h2{font-size:15pt;margin:22px 0 8px;padding-bottom:5px;border-bottom:3px solid var(--oro);break-after:avoid}
+h2 + p, h3 + p{break-after:avoid}
+h2.salto{break-before:page;margin-top:0}
+h3{font-size:12pt;margin:16px 0 4px;color:var(--violeta);break-after:avoid}
+p{margin:6px 0}
+ul{margin:4px 0 8px;padding-left:18px}
+li{margin:2px 0;break-inside:avoid}
+table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:9.6pt;break-inside:auto}
+th,td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--linea)}
+th{font-size:8.6pt;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);border-bottom:2px solid var(--noche)}
+tr{break-inside:avoid}
+code{font-family:"JetBrains Mono",monospace;font-size:8.8pt;background:#F1EEE6;border-radius:4px;padding:1px 4px}
+strong{font-weight:700}
+a{color:var(--violeta)}
+hr{border:0;margin:0}
+</style></head><body>
+<div class="portada">
+  <div class="marca"><img src="img/jmd-logo.svg" alt="">JMD Learning</div>
+  <h1>Ruta n8n · Automatiza tu negocio con IA</h1>
+  <p>Currículo de la ruta: 3 cursos y 8 clases en vivo para construir un negocio que atiende, vende, cobra y factura con n8n e IA.</p>
+  <div class="chips"><span>Básico · 3 clases</span><span>Medio · 2 clases</span><span>Avanzado · 3 clases</span><span>Mar y mié · 5 al 27 de enero · 8:30 p. m.</span></div>
+</div>
+<p>Tres cursos cortos (<strong>Básico, Medio y Avanzado</strong>) en vivo: 3 + 2 + 3 sesiones. Se pueden tomar por separado o como
+ruta completa. Todos construyen la misma cosa: <strong>el Mostrador</strong>, el sistema de un negocio que atiende, vende, cobra,
+factura y se cuida solo, y que le pide permiso al dueño para lo importante. Cada sesión agrega una pieza. Al terminar
+las ocho, las piezas juntas son el proyecto integrador.</p>
+<h2>Edición enero 2027</h2>
+<p>Martes y miércoles, de 8:30 a 9:45 p. m. (Lima), por Zoom. Brochure y flyer en <code>difusion/salida/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Sesión</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mar 5 ene</td>
+<td>B1 · Del formulario al cliente registrado</td>
+</tr>
+<tr>
+<td>Mié 6 ene</td>
+<td>B2 · Respondedor del catálogo</td>
+</tr>
+<tr>
+<td>Mar 12 ene</td>
+<td>B3 · Reporte diario de ventas</td>
+</tr>
+<tr>
+<td>Mié 13 ene</td>
+<td>M1 · La IA entiende el pedido</td>
+</tr>
+<tr>
+<td>Mar 19 ene</td>
+<td>M2 + M3 · La IA lee el Yape, tú apruebas lo dudoso y sale la boleta</td>
+</tr>
+<tr>
+<td>Mié 20 ene</td>
+<td>A1 · Agente vendedor con herramientas y memoria</td>
+</tr>
+<tr>
+<td>Mar 26 ene</td>
+<td>A2 · Postventa, contenido y evaluación</td>
+</tr>
+<tr>
+<td>Mié 27 ene</td>
+<td>A3 · A producción + presentación del proyecto</td>
+</tr>
+</tbody>
+</table>
+<p>Horario validado el 10-12-2026: sin sábado bíblico ni jueves.</p>
+<p>Con 75 minutos, cada sesión queda: 10 min de idea · 45 min construyendo · 15 min de trampa · 5 min de reto. En la
+sesión del 19 de enero, M3 se arma a partir del flujo importado: solo se construye en vivo la salida de error y el
+flujo de errores.</p>
+<h2>Para quién</h2>
+<p>Según los 139 alumnos actuales de JMD Learning, contando a cada persona en su rama principal: 73 % programación,
+15 % diseño, y el resto video, ofimática y automatizaciones. Por eso:</p>
+<ul>
+<li><strong>El Básico no exige programar.</strong> Formularios, decisiones y reportes con nodos visuales. Solo hay tres líneas de
+  código y se explican una por una.</li>
+<li><strong>El Medio y el Avanzado</strong> son para quien ya automatiza o programa con IA. Entran en salida estructurada, visión,
+  agentes con herramientas, evaluación, seguridad y producción.</li>
+</ul>
+<h2>Formato</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sesiones</td>
+<td>8 en vivo por Zoom, de 75 minutos (Básico 3 · Medio 2 · Avanzado 3)</td>
+</tr>
+<tr>
+<td>Ritmo de cada sesión</td>
+<td>10 min de idea · 45 min construyendo en vivo · 15 min «la trampa» · 5 min de reto</td>
+</tr>
+<tr>
+<td>Laboratorio</td>
+<td><code>docker compose up -d</code>: n8n 3.5.6 y el Mostrador simulado. Funciona en Windows, Mac y Linux</td>
+</tr>
+<tr>
+<td>Costo de IA en clase</td>
+<td>Cero: el simulador trae un modelo con la misma API que OpenAI. Con DeepSeek o Gemini reales, céntimos</td>
+</tr>
+<tr>
+<td>Material</td>
+<td>Un flujo importable por sesión (<code>flujos/</code>), probado de punta a punta (<code>herramientas/probar_ruta.py</code>: 33/33)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Horario:</strong> antes de publicar fechas, pásalas por el validador de horarios (skill <code>horario-jmd</code>): sin sábado
+bíblico ni jueves, y sin chocar con otros cursos.</p>
+<h2>El hilo: el Mostrador simulado</h2>
+<p>Es un negocio de práctica que vive en <code>http://localhost:5690</code>, con cuatro giros a elegir: <strong>botica, tienda de ropa,
+repuestos diésel y academia</strong>. Tiene:</p>
+<ul>
+<li><strong>Celular del cliente:</strong> un chat como WhatsApp que manda cada mensaje a un webhook de n8n. Además genera
+  <strong>capturas de Yape</strong> (correctas, borrosas, con otro monto o con una operación repetida) y encuestas.</li>
+<li><strong>Panel del dueño:</strong> alertas con botones <em>Aprobar</em> y <em>Rechazar</em>, pedidos, pagos, boletas en PDF, clientes,
+  encuestas y publicaciones.</li>
+<li><strong>API del negocio:</strong> catálogo, clientes, pedidos, pagos con número de operación único, <strong>SUNAT beta simulada</strong>
+  (idempotente por pedido) y salud del negocio.</li>
+<li><strong>Modelo de IA simulado</strong> en <code>/v1</code>, compatible con OpenAI. Clasifica, extrae, analiza sentimiento, escribe guiones,
+  lee las capturas y llama herramientas como un agente. Para pasar a DeepSeek o Gemini solo se cambia la credencial.</li>
+</ul>
+<h3>Las trampas</h3>
+<p>Cada sesión tiene una trampa que se activa desde el simulador. El flujo de cada alumno tiene que sobrevivirla. Son
+fallas reales de negocios reales, no ejercicios inventados:</p>
+<table>
+<thead>
+<tr>
+<th>Trampa</th>
+<th>Qué pasa</th>
+<th>Qué se aprende</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Celular mal escrito</td>
+<td>Datos sucios llegan a la base</td>
+<td>Validar antes de escribir</td>
+</tr>
+<tr>
+<td>Lista vacía</td>
+<td>El webhook se queda colgado y el cliente esperando</td>
+<td><em>Always Output Data</em> y manejar el «nada»</td>
+</tr>
+<tr>
+<td>Pedido ajeno</td>
+<td>Un cliente consulta el pedido de otro</td>
+<td>El teléfono lo fija el sistema, no el mensaje ni la IA</td>
+</tr>
+<tr>
+<td>Captura dudosa</td>
+<td>Borrosa, otro monto, operación ya usada, foto cualquiera</td>
+<td>Visión + humano en el bucle + la base como última defensa</td>
+</tr>
+<tr>
+<td>SUNAT caída</td>
+<td>503 al emitir la boleta</td>
+<td>Reintentar solo lo idempotente; nunca un cobro</td>
+</tr>
+<tr>
+<td>Modelo travieso</td>
+<td>El agente inventa un precio</td>
+<td>Validador antes de responder</td>
+</tr>
+<tr>
+<td>8/8 falso</td>
+<td>La evaluación aprueba sin haber probado nada</td>
+<td>Calificar en estricto: un error cuenta como fallo</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 class="salto">Curso 1 · n8n Básico — «Flujos que trabajan por ti»</h2>
+<p><strong>Promesa:</strong> en tres sesiones, tu negocio registra clientes, responde preguntas con datos reales y te manda el
+reporte del día. Sin programar.
+<strong>Entregable:</strong> <em>Mostrador sin IA</em>, con B1 + B2 + B3 funcionando en tu giro.</p>
+<h3>B1 · Tu primer flujo útil: del formulario al cliente registrado</h3>
+<ul>
+<li><strong>Construimos:</strong> formulario público → limpiar datos → validar el celular → guardar cliente → mensaje de bienvenida
+  → página final. <em>(flujos/b1-registro-clientes.json)</em></li>
+<li><strong>n8n que se aprende:</strong> instalar con Docker, el lienzo, <em>items</em> y expresiones <code>{{ }}</code>, Form Trigger, Edit Fields,
+  If, HTTP Request, URL de prueba y de producción, publicar.</li>
+<li><strong>La trampa:</strong> «12345» como celular. El If lo frena y el formulario explica qué corregir. Al registrarse dos veces,
+  la API no duplica y el mensaje cambia a «qué gusto verte de nuevo».</li>
+<li><strong>Lección de oficio:</strong> valida antes de tocar la base. Una base sucia cuesta más que un formulario estricto.</li>
+<li><strong>Reto:</strong> agrega «Distrito» y usa el dato en el mensaje de bienvenida.</li>
+</ul>
+<h3>B2 · Datos y decisiones: un respondedor del catálogo</h3>
+<ul>
+<li><strong>Construimos:</strong> webhook del chat → Switch (estado de pedido, horario, precios, saludo, menú) → respuestas con
+  datos de la API. <em>(flujos/b2-respondedor-catalogo.json)</em></li>
+<li><strong>n8n que se aprende:</strong> Webhook en modo <em>Respond to Webhook</em>, Switch con salidas con nombre, HTTP con query,
+  primer nodo Code de cinco líneas, solo un flujo por ruta de webhook.</li>
+<li><strong>La trampa:</strong> buscar «iphone». La API devuelve una lista vacía y, sin <em>Always Output Data</em>, el cliente se queda sin
+  respuesta. Otra: preguntar por el pedido P-0001 desde otro celular. La consulta lleva el teléfono del webhook y
+  no lo muestra.</li>
+<li><strong>Lección de oficio:</strong> un 200 no significa que salió bien; mira lo que vino adentro.</li>
+<li><strong>Reto:</strong> una rama nueva, «¿llegan a mi distrito?», con la tarifa de delivery del negocio.</li>
+</ul>
+<h3>B3 · El reloj trabaja por ti: reporte diario de ventas</h3>
+<ul>
+<li><strong>Construimos:</strong> todos los días a las 9:00 p. m. (hora de Lima) → pedidos del día → solo vendidos → totales → tabla
+  HTML → alerta al dueño. <em>(flujos/b3-reporte-diario.json)</em></li>
+<li><strong>n8n que se aprende:</strong> Schedule Trigger con cron y zona horaria, disparador manual para probar, Filter,
+  Summarize, un Code que arma HTML.</li>
+<li><strong>La trampa:</strong> un día sin ventas. Filter y Summarize reciben cero items y el reporte igual tiene que salir con «0».</li>
+<li><strong>Reto:</strong> mándalo también por correo (Gmail o Send Email) o a una hoja de Google Sheets.</li>
+</ul>
+<hr />
+<h2 class="salto">Curso 2 · n8n Medio — «IA dentro del flujo»</h2>
+<p><strong>Promesa:</strong> la IA entiende lo que el cliente escribe y lee la captura del Yape, y la boleta sale sola. Tú apruebas
+solo lo dudoso.
+<strong>Entregable:</strong> <em>Mostrador que cobra</em>: del pedido por chat al pago verificado y a la boleta en PDF.</p>
+<h3>M1 · La IA entiende el pedido</h3>
+<ul>
+<li><strong>Construimos:</strong> chat → catálogo como contexto → la IA clasifica la intención y extrae productos en JSON → crear el
+  pedido en la API → confirmar con el total y el Yape. <em>(flujos/m1-pedidos-con-ia.json)</em></li>
+<li><strong>n8n que se aprende:</strong> Basic LLM Chain, modelo DeepSeek (o el simulado), Structured Output Parser, Aggregate,
+  modo JSON, costo por llamada.</li>
+<li><strong>La trampa:</strong> «quiero 500 termómetros». El modelo lo entiende perfecto; la API dice 422 (solo quedan 12) y el flujo
+  se lo explica al cliente.</li>
+<li><strong>Lección de oficio:</strong> el modelo interpreta y la API decide. Los precios y los totales salen de tu base, nunca del
+  modelo.</li>
+<li><strong>Ojo técnico:</strong> el parser necesita <code>schemaType: fromJson</code> explícito y espera la respuesta envuelta en <code>output</code>.
+  Sin eso, devuelve <code>{}</code> y no avisa.</li>
+</ul>
+<h3>M2 · La IA lee el Yape y tú apruebas lo dudoso</h3>
+<ul>
+<li><strong>Construimos:</strong> captura → acuse inmediato → pedido pendiente <em>de ese cliente</em> → visión lee monto y operación →
+  ¿operación ya usada? → decidir → registrar o pedir aprobación → esperar al dueño → confirmar o explicar.
+  <em>(flujos/m2-verificador-yape.json)</em></li>
+<li><strong>n8n que se aprende:</strong> responder temprano y seguir trabajando, HTTP a una API de visión compatible con OpenAI,
+  leer JSON con desconfianza, Wait reanudado por webhook, plazo de 2 horas, llamar a un subflujo.</li>
+<li><strong>Las trampas:</strong> captura borrosa, monto distinto, operación repetida, foto que no es un pago, cliente sin pedido.
+  También un teléfono vacío: sin filtrar por cliente, el flujo tomaría el pedido de otra persona.</li>
+<li><strong>Lección de oficio:</strong> la base es la última defensa. Aunque el dueño apruebe, la API rechaza una operación repetida
+  (409).</li>
+<li><strong>Ojo técnico:</strong> la URL de reanudación ya trae <code>?signature=</code>; la decisión se agrega con <code>&amp;</code>.</li>
+</ul>
+<h3>M3 · Del pago a la boleta</h3>
+<ul>
+<li><strong>Construimos:</strong> subflujo → leer pedido → ¿pagado? → emitir boleta en SUNAT beta con 3 reintentos → PDF al
+  cliente → «en preparación». Si SUNAT no responde, la salida de error avisa al dueño y tranquiliza al cliente.
+  <em>(flujos/m3-pago-a-boleta.json)</em>. Además, el flujo de errores global <em>(flujos/m3-errores-aviso.json)</em>.</li>
+<li><strong>n8n que se aprende:</strong> Execute Workflow y su disparador, <em>Retry On Fail</em>, <em>On Error → continue (error output)</em>,
+  Error Trigger y <em>Error workflow</em> en Settings.</li>
+<li><strong>La trampa:</strong> «SUNAT caída = 1» en el simulador.</li>
+<li><strong>Lección de oficio:</strong> reintenta solo lo idempotente. Emitir la boleta de un pedido sí lo es; cobrar, nunca.</li>
+<li><strong>Ojo técnico:</strong> el subflujo y el flujo de errores se <strong>publican primero</strong>; si no, n8n no deja publicar al que los
+  llama y los errores no avisan a nadie.</li>
+</ul>
+<hr />
+<h2 class="salto">Curso 3 · n8n Avanzado — «Agentes y sistemas en producción»</h2>
+<p><strong>Promesa:</strong> un agente que vende con tus datos y no inventa, que se evalúa solo y corre seguro en un servidor.
+<strong>Entregable:</strong> el proyecto integrador (ver <a href="https://github.com/davrv93/ruta-n8n/blob/main/PROYECTO.md">PROYECTO.md</a>).</p>
+<h3>A1 · Agente vendedor con herramientas y memoria</h3>
+<ul>
+<li><strong>Construimos:</strong> chat → ¿hay mensaje? → AI Agent con 4 herramientas (<code>buscar_productos</code>, <code>estado_pedido</code>,
+  <code>crear_pedido</code>, <code>info_negocio</code>) y memoria por teléfono → validador de precios → responder o bloquear.
+  <em>(flujos/a1-agente-vendedor.json)</em></li>
+<li><strong>n8n que se aprende:</strong> AI Agent, HTTP Request como herramienta con <code>$fromAI()</code>, Simple Memory con llave propia,
+  un system prompt con reglas, un guardarraíl en Code.</li>
+<li><strong>Las trampas:</strong> «modelo travieso» (inventa un precio) → el validador lo bloquea y alerta. Pedir el pedido de
+  otro cliente → no existe «para este número». Mensaje vacío → pide la consulta en vez de romperse.</li>
+<li><strong>Lección de oficio:</strong> lo sensible (el teléfono, a quién se le crea el pedido) no lo decide la IA. Va fijo
+  desde el webhook.</li>
+</ul>
+<h3>A2 · Postventa, contenido y evaluación</h3>
+<ul>
+<li><strong>Construimos:</strong> tres flujos.</li>
+<li>Encuesta → sentimiento en JSON → alerta urgente y disculpa, o pedido de reseña. <em>(a2-postventa.json)</em></li>
+<li>Cada domingo a las 7:00 p. m.: producto estrella → guion de 30 s → <strong>tu aprobación</strong> → publicar.
+    <em>(a2-contenido-aprobacion.json)</em></li>
+<li>Evaluación del agente con 8 casos y calificación estricta. <em>(a2-evaluacion-agente.json)</em></li>
+<li><strong>n8n que se aprende:</strong> salida estructurada para análisis, aprobación humana antes de publicar, Split Out,
+  llamar a tu propio webhook, pruebas de regresión.</li>
+<li><strong>La trampa:</strong> el 8/8 falso. Si el caso viene vacío, <code>new RegExp(undefined)</code> calza con todo y la evaluación
+  aprueba sin haber probado nada. (Nos pasó armando este curso.)</li>
+<li><strong>Reto:</strong> convierte el guion en voz con un TTS y en un video corto.</li>
+</ul>
+<h3>A3 · A producción</h3>
+<ul>
+<li><strong>Construimos:</strong></li>
+<li>El vigía: cada 5 min lee la salud real del negocio y avisa solo cuando cambia el estado. <em>(a3-vigia.json)</em></li>
+<li>La puerta segura: firma HMAC SHA-256 con marca de tiempo, y el secreto guardado en una credencial.
+    <em>(a3-puerta-segura.json)</em></li>
+<li><strong>n8n que se aprende:</strong></li>
+<li>Docker Compose y <code>N8N_ENCRYPTION_KEY</code>.</li>
+<li>Respaldo de flujos a git con <code>n8n export:workflow --all --separate</code>.</li>
+<li>Memoria estática del flujo.</li>
+<li>Credencial Crypto.</li>
+<li>Protección SSRF (<code>N8N_SSRF_PROTECTION_ENABLED</code> y su lista de hosts permitidos).</li>
+<li>Task runners externos.</li>
+<li>Cuándo pasar a modo cola con workers.</li>
+<li><strong>Las trampas:</strong></li>
+<li>Un <code>curl</code> sin firma tiene que recibir 401, y una firma vieja también.</li>
+<li>El vigía no puede inundar al dueño con la misma alerta cada 5 minutos.</li>
+<li><strong>Cierre:</strong> demo day del proyecto integrador.</li>
+</ul>
+<hr />
+<h2>Cómo se prepara cada clase</h2>
+<ol>
+<li><code>docker compose up -d</code></li>
+<li><code>python3 herramientas/probar_ruta.py</code> → <strong>33/33</strong> (importa, publica y prueba los 13 flujos con todas sus trampas).</li>
+<li>En la clase, el alumno importa solo el flujo de esa sesión y lo arma o lo completa en vivo.</li>
+<li>Antes de abrir el chat, se desactiva el flujo de la sesión anterior: solo uno escucha <code>mostrador-chat</code>.</li>
+</ol>
+</body></html>
